@@ -9,7 +9,8 @@
       --cycle "2025-11-09,2025-11-15,2025-11-16>2025-11-29,2025-11-30" \\
       --strategies none,auto@0.85,hybrid@0.7,hybrid@0.85,manual
 
-Другие ученики-детекторы (experiments.tvdet): --student ssdlite или --student fasterrcnn.
+Другие ученики-детекторы (experiments.tvdet): --student ssdlite, ssdlite640 (та же SSDlite на входе --imgsz),
+ssdlite640a (плюс мелкие якоря) или fasterrcnn.
 
 Распознавание текста (прогон experiments.run --task ocr) определяется по манифесту само: ученик — CRNN,
 метрики — доля точно распознанных номеров и CER. Для набора без естественных групп (дней) кадры
@@ -395,7 +396,7 @@ def main() -> None:
                     help="размер калибровочной выборки из обучающих групп первого цикла для подбора порогов; 0 — не подбирать")
     ap.add_argument("--epochs", type=int, help="по умолчанию 30 для YOLO и SSDlite, 12 для Faster R-CNN, 100 для CRNN")
     ap.add_argument("--imgsz", type=int, default=int(os.getenv("YOLO_IMGSZ", "640")))
-    ap.add_argument("--student", choices=["yolo", "ssdlite", "fasterrcnn"], default="yolo",
+    ap.add_argument("--student", choices=["yolo", "ssdlite", "ssdlite640", "ssdlite640a", "fasterrcnn"], default="yolo",
                     help="ученик-детектор: yolo (Ultralytics, веса --base), ssdlite или fasterrcnn (torchvision, веса COCO)")
     ap.add_argument("--base", help="веса необученного ученика; по умолчанию yolov8n.pt для детекции, "
                                    "для OCR — CRNN со случайными весами")
@@ -449,7 +450,10 @@ def main() -> None:
     header.append(f"Пороги уверенности учителей: {min_scores or 'как при прогоне'}; "
                   f"максимальная площадь рамки: {max_area or 'без ограничения'}; веса: {weights or 'равные'}.")
     if task == "detection" and args.student != "yolo":
-        student = {"ssdlite": "SSDlite320-MobileNetV3 (COCO)", "fasterrcnn": "Faster R-CNN MobileNetV3-FPN (COCO)"}[args.student]
+        student = {"ssdlite": "SSDlite320-MobileNetV3 (COCO)",
+                   "ssdlite640": f"SSDlite-MobileNetV3 {args.imgsz}×{args.imgsz} (COCO)",
+                   "ssdlite640a": f"SSDlite-MobileNetV3 {args.imgsz}×{args.imgsz}, мелкие якоря (COCO)",
+                   "fasterrcnn": "Faster R-CNN MobileNetV3-FPN (COCO)"}[args.student]
         base = ""
     else:
         student = (base or "yolov8n.pt") if task == "detection" else f"CRNN ({base or 'случайные веса'})"

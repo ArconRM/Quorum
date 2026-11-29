@@ -2,6 +2,10 @@
 Ученики-детекторы из torchvision для главного эксперимента — другие семейства, чем YOLO:
 
   ssdlite    SSDlite320 на MobileNetV3 (одноэтапный, вход 320×320) — та же модель, что в курсовой;
+  ssdlite640 та же SSDlite с весами COCO, но вход --imgsz × --imgsz (640 по умолчанию): номер на камере
+             на входе 320 — около 20 пикселей, и модели может не хватать разрешения, а не ёмкости;
+  ssdlite640a то же плюс мелкие якоря: у SSDlite самые маленькие рамки по умолчанию — 20% стороны кадра
+             (min_ratio 0.2), а номер на камере занимает 3–5%; здесь масштабы якорей 3–50%;
   fasterrcnn Faster R-CNN на MobileNetV3-FPN (двухэтапный) — аналог Faster R-CNN из Detectron2 в курсовой.
 
 Обе стартуют с весов COCO (как yolov8n.pt), голова классификации заменяется на «номер / фон».
@@ -21,9 +25,12 @@ from quorum_worker.students import Sample, validation_split
 
 log = logging.getLogger("experiments.tvdet")
 
-KINDS = ("ssdlite", "fasterrcnn")
-BATCH = {"ssdlite": 32, "fasterrcnn": 8}
-LR = {"ssdlite": 1e-3, "fasterrcnn": 2e-4}
+SSDLITE = ("ssdlite", "ssdlite640", "ssdlite640a")
+KINDS = (*SSDLITE, "fasterrcnn")
+BATCH = {"ssdlite": 32, "ssdlite640": 16, "ssdlite640a": 16, "fasterrcnn": 8}
+LR = {"ssdlite": 1e-3, "ssdlite640": 1e-3, "ssdlite640a": 1e-3, "fasterrcnn": 2e-4}
+# Масштабы якорей для ssdlite640a (доли стороны входа): от мелкого номера до машины вплотную.
+SMALL_ANCHORS = (float(os.getenv("SSD_MIN_RATIO", "0.03")), float(os.getenv("SSD_MAX_RATIO", "0.5")))
 
 
 # ---------------- модель ----------------
@@ -33,8 +40,9 @@ def build_model(kind: str, pretrained: bool = True, imgsz: int = 640):
     from functools import partial
     from torchvision.models.detection import fasterrcnn_mobilenet_v3_large_fpn, ssdlite320_mobilenet_v3_large
 
-    if kind == "ssdlite":
+    if kind in SSDLITE:
         from torchvision.models.detection import _utils as det_utils
+        from torchvision.models.detection.anchor_utils import DefaultBoxGenerator
         from torchvision.models.detection.ssdlite import SSDLiteClassificationHead
 
         model = ssdlite320_mobilenet_v3_large(weights="DEFAULT" if pretrained else None,
@@ -43,6 +51,17 @@ def build_model(kind: str, pretrained: bool = True, imgsz: int = 640):
         anchors = model.anchor_generator.num_anchors_per_location()
         model.head.classification_head = SSDLiteClassificationHead(
             channels, anchors, 2, partial(nn.BatchNorm2d, eps=0.001, momentum=0.03))
+        if kind != "ssdlite":
+            # Сеть полностью свёрточная, а якоря DefaultBoxGenerator считаются по размеру карт признаков
+            # на лету, поэтому достаточно поменять размер, к которому трансформ приводит кадр.
+            model.transform.min_size = (imgsz,)
+            model.transform.max_size = imgsz
+            model.transform.fixed_size = (imgsz, imgsz)
+        if kind == "ssdlite640a":
+            # Число якорей на ячейку то же (6), поэтому голова и веса COCO подходят без изменений;
+            # меняются только размеры рамок по умолчанию, от которых считается регрессия.
+            model.anchor_generator = DefaultBoxGenerator([[2, 3] for _ in range(6)],
+                                                         min_ratio=SMALL_ANCHORS[0], max_ratio=SMALL_ANCHORS[1])
         return model
     if kind == "fasterrcnn":
         from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
@@ -264,7 +283,7 @@ def evaluate(kind: str, weights: str, samples: list[Sample], imgsz: int, pretrai
     model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
     model.to(device)
     # Как у Ultralytics при оценке: низкий порог уверенности, чтобы кривая P–R была полной.
-    if kind == "ssdlite":
+    if kind in SSDLITE:
         model.score_thresh = 0.001
     else:
         model.roi_heads.score_thresh = 0.001

@@ -265,7 +265,7 @@ def test_detection_metrics_perfect_partial_and_empty():
     assert detection_metrics([([], [])], [[]])["map50"] == 0.0
 
 
-@pytest.mark.parametrize("kind", ["ssdlite", "fasterrcnn"])
+@pytest.mark.parametrize("kind", ["ssdlite", "ssdlite640", "ssdlite640a", "fasterrcnn"])
 def test_torchvision_students_train_and_evaluate(tmp_path, kind, monkeypatch):
     pytest.importorskip("torchvision")
     cv2 = pytest.importorskip("cv2")
@@ -332,3 +332,28 @@ def test_student_fraction_subsamples_pool_for_learning_curve(tmp_path):
                           tmp_path / "r.jsonl", tmp_path / "w", 1, 64, 0, "fresh", "yolov8n.pt",
                           train_fn=fake_train, eval_fn=fake_eval, fraction=0.3)
     assert sizes == [3, 3] and all(r["pool_frames"] == 3 and r["test_frames"] == 10 for r in rows)
+
+
+def test_ssdlite640_resizes_input_but_keeps_weights_layout():
+    pytest.importorskip("torchvision")
+    import torch
+    from experiments import tvdet
+
+    small, big = tvdet.build_model("ssdlite", False, 640), tvdet.build_model("ssdlite640", False, 640)
+    assert big.transform.fixed_size == (640, 640) and small.transform.fixed_size == (320, 320)
+    # одинаковое устройство: веса одной модели грузятся в другую
+    big.load_state_dict(small.state_dict())
+    big.eval()
+    with torch.no_grad():
+        out = big([torch.rand(3, 360, 640)])
+    assert set(out[0]) == {"boxes", "scores", "labels"}
+
+
+def test_ssdlite640a_has_small_default_boxes():
+    pytest.importorskip("torchvision")
+    from experiments import tvdet
+
+    plain, small = tvdet.build_model("ssdlite640", False, 640), tvdet.build_model("ssdlite640a", False, 640)
+    assert plain.anchor_generator.scales[0] == 0.2 and small.anchor_generator.scales[0] == 0.03
+    assert small.anchor_generator.num_anchors_per_location() == plain.anchor_generator.num_anchors_per_location()
+    small.load_state_dict(plain.state_dict())
