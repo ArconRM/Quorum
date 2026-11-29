@@ -55,11 +55,17 @@ def open_vocab(name: str) -> Teacher:
         return YoloWorldTeacher(name, size=m.group(1) if m else "l")
     if n.startswith("owlv2") or n.startswith("owl-v2"):
         return Owlv2Teacher(name, large="large" in n)
+    if n.startswith(("omdet", "om-det")):
+        return OmDetTurboTeacher(name)
+    if n.startswith("florence"):
+        return Florence2Teacher(name, large="base" not in n)
+    if n.startswith("yoloe"):
+        return YoloETeacher(name)
     if n.startswith(("vlm-", "vlm_")):
         from .vlm import VlmDetectorTeacher  # мультимодальная модель с llama-swap, рамки — текстом
         return VlmDetectorTeacher(name)
     raise TeacherError(f"Unknown open-vocabulary teacher {name!r}: expected grounding-dino*, mm-grounding-dino*, "
-                       f"llmdet*, yolo-world*, owlv2*, vlm-<модель>")
+                       f"llmdet*, yolo-world*, owlv2*, omdet-turbo, florence-2*, yoloe*, vlm-<модель>")
 
 
 class _HfDetector(Teacher):
@@ -70,12 +76,15 @@ class _HfDetector(Teacher):
     def model_key(self) -> str:
         return self.model_id
 
+    half = True  # fp16 на GPU; модели, которые в fp16 считают неверно, выключают
+
     def _load(self, model_cls):
         import torch
         from transformers import AutoProcessor
 
         dev = vram.device()
-        model = model_cls.from_pretrained(self.model_id, torch_dtype=torch.float16 if dev == "cuda" else torch.float32)
+        dtype = torch.float16 if dev == "cuda" and self.half else torch.float32
+        model = model_cls.from_pretrained(self.model_id, torch_dtype=dtype)
         return AutoProcessor.from_pretrained(self.model_id), model.to(dev).eval()
 
     def predict(self, frames, prompt) -> Iterator[FramePrediction]:
@@ -152,6 +161,74 @@ class Owlv2Teacher(_HfDetector):
                             zip(result["boxes"].float().tolist(), result["scores"].float().tolist())) if b]
 
 
+class OmDetTurboTeacher(_HfDetector):
+    """
+    OmDet-Turbo (OmLab): детектор с открытым словарём своей архитектуры — отдельный текстовый энкодер
+    и быстрый декодер в духе RT-DETR, не родственник GroundingDINO. Есть в transformers.
+    """
+    half = False  # маленькая модель: fp32 не тормозит и не рискует расхождением в постобработке
+
+    def __init__(self, name: str) -> None:
+        super().__init__(name)
+        self.model_id = os.getenv("OMDET_MODEL", "omlab/omdet-turbo-swin-tiny-hf")
+        self.threshold = _threshold("OMDET_THRESHOLD", 0.2)
+        self.max_area = _max_area("OMDET_MAX_BOX_AREA")
+
+    def load(self):
+        try:
+            from transformers import OmDetTurboForObjectDetection
+        except ImportError as e:
+            raise TeacherError("OmDet-Turbo needs transformers >= 4.45: rebuild the worker image") from e
+        return self._load(OmDetTurboForObjectDetection)
+
+    def _detect(self, processor, model, image, prompt):
+        classes = _prompt_classes(prompt)
+        inputs = processor(images=image, text=classes, return_tensors="pt").to(model.device)
+        outputs = model(**inputs)
+        w, h = image.size
+        try:
+            result = processor.post_process_grounded_object_detection(
+                outputs, text_labels=[classes], threshold=self.threshold, nms_threshold=0.3, target_sizes=[(h, w)])[0]
+        except TypeError:  # transformers < 4.51: classes= и score_threshold=
+            result = processor.post_process_grounded_object_detection(
+                outputs, classes=[classes], score_threshold=self.threshold, nms_threshold=0.3, target_sizes=[(h, w)])[0]
+        return [b for b in (box_from_xyxy(*xyxy, w, h, s) for xyxy, s in
+                            zip(result["boxes"].float().tolist(), result["scores"].float().tolist())) if b]
+
+
+class Florence2Teacher(_HfDetector):
+    """
+    Florence-2 (Microsoft): seq2seq-модель, рамки пишет токенами координат в ответе на задачу
+    <OPEN_VOCABULARY_DETECTION>. Уверенности нет (score = 1), как у VLM-учителей.
+    """
+    TASK = "<OPEN_VOCABULARY_DETECTION>"
+
+    def __init__(self, name: str, large: bool = True) -> None:
+        super().__init__(name)
+        self.model_id = os.getenv("FLORENCE_MODEL", f"florence-community/Florence-2-{'large' if large else 'base'}")
+        self.threshold = 0.0
+        self.max_area = _max_area("FLORENCE_MAX_BOX_AREA")
+
+    def load(self):
+        try:
+            from transformers import Florence2ForConditionalGeneration
+        except ImportError as e:
+            raise TeacherError("Florence-2 needs a transformers version with Florence2ForConditionalGeneration: "
+                               "rebuild the worker image with a newer transformers") from e
+        return self._load(Florence2ForConditionalGeneration)
+
+    def _detect(self, processor, model, image, prompt):
+        text = self.TASK + " " + ", ".join(_prompt_classes(prompt))
+        inputs = processor(text=text, images=image, return_tensors="pt").to(model.device)
+        if "pixel_values" in inputs:
+            inputs["pixel_values"] = inputs["pixel_values"].to(model.dtype)
+        ids = model.generate(**inputs, max_new_tokens=1024, num_beams=3, do_sample=False)
+        raw = processor.batch_decode(ids, skip_special_tokens=False)[0]
+        w, h = image.size
+        parsed = processor.post_process_generation(raw, task=self.TASK, image_size=(w, h))[self.TASK]
+        return [b for b in (box_from_xyxy(*xyxy, w, h, 1.0) for xyxy in parsed.get("bboxes", [])) if b]
+
+
 class _UltralyticsTeacher(Teacher):
     batch = int(os.getenv("YOLO_TEACHER_BATCH", "16"))
     threshold = 0.25
@@ -214,6 +291,35 @@ class YoloWorldTeacher(_UltralyticsTeacher):
         classes = _prompt_classes(prompt)
         if classes != self._classes:
             model.set_classes(classes)
+            self._classes = classes
+        return model
+
+
+class YoloETeacher(_UltralyticsTeacher):
+    """
+    YOLOE (THU, Ultralytics): наследник YOLO-World с текстовыми запросами. «yoloe» → yoloe-11l-seg.pt,
+    «yoloe-26l» → yoloe-26l-seg.pt и т. п.; маска сегментации не нужна, берутся рамки.
+    """
+
+    def __init__(self, name: str) -> None:
+        super().__init__(name)
+        base = re.sub(r"-\d{3,}$", "", name.lower())  # суффикс «-1234» из демо-скрипта
+        m = re.match(r"yoloe[-_]?((?:v8|11|26)[smlx])", base)
+        self.weights = os.getenv("YOLOE_WEIGHTS", f"yoloe-{m.group(1) if m else '11l'}-seg.pt")
+        self.threshold = _threshold("YOLOE_THRESHOLD", 0.1)
+        self.max_area = _max_area("YOLOE_MAX_BOX_AREA")
+        self._classes: list[str] | None = None
+
+    def load(self):
+        from ultralytics import YOLOE
+        return YOLOE(self.weights)
+
+    def _model(self, prompt: str):
+        model = vram.slot.acquire(self.model_key, self.load)
+        classes = _prompt_classes(prompt)
+        if classes != self._classes:
+            # Эмбеддинги передаются явно: в старых Ultralytics set_classes без них не работает.
+            model.set_classes(classes, model.get_text_pe(classes))
             self._classes = classes
         return model
 

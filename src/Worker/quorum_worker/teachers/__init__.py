@@ -9,6 +9,9 @@
                       llmdet[-large]                → iSEE-Laboratory/llmdet_large
                       yolo-world[-s|-m|-l|-x]       → Ultralytics yolov8*-worldv2.pt
                       owlv2[-base|-large]           → google/owlv2-*-ensemble
+                      omdet-turbo                   → omlab/omdet-turbo-swin-tiny-hf
+                      florence-2[-base|-large]      → florence-community/Florence-2-*
+                      yoloe[-11l|-26l|...]          → Ultralytics yoloe-*-seg.pt
                       vlm-<модель>                  → мультимодальная модель с llama-swap, рамки в JSON
   Detector:           <имя файла весов в MODELS_DIR без .pt>, например yolov8l-plates
   Vlm:                имя модели на OpenAI-совместимом сервере (llama-swap / llama.cpp),

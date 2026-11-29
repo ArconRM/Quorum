@@ -86,6 +86,10 @@ VLM как детектор: учитель `vlm-<модель>` (наприме
 Суффикс `-g2` режет кадр на сетку 2×2 с перекрытием — для мелких объектов (у варианта свой кэш):
 `--teachers vlm-qwen3-vl-8b,vlm-qwen3-vl-8b-g2`. Картинка уменьшается до `VLM_DET_MAX_SIDE` (1280) по длинной стороне.
 
+Ещё три детектора с открытым словарём другой архитектуры: `omdet-turbo` (OmDet-Turbo, transformers), `florence-2`
+(Florence-2 large, `florence-2-base` — base; нужен transformers с `Florence2ForConditionalGeneration`, рамки без
+уверенности) и `yoloe` (YOLOE из Ultralytics, `yoloe-26l` и т. п. — другой размер). Пороги: `OMDET_THRESHOLD`, `YOLOE_THRESHOLD`.
+
 Главный эксперимент — ученик на метках ансамбля: `python -m experiments.student --out runs/<имя> --cycle "A,B>C" ...`
 обучает YOLOv8n на метках групп A и B при стратегиях none / auto@T / hybrid@T / manual и меряет mAP на группе C по эталону.
 Группа — домен кадра (день съёмки) или `--group-regex` по имени файла; `--groups` печатает группы. Отчёт — `runs/<имя>/student/`.
