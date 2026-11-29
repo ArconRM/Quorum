@@ -81,6 +81,11 @@ python -m experiments.evaluate --out runs/detect_v1 --weights grounding-dino=1.5
 половине кадров и считает все таблицы по другой (`--min-score` фиксирует порог учителя, `--holdout-seed` меняет разбиение).
 Посмотреть боксы глазами: `python -m experiments.show --out runs/<имя> --errors <учитель>`.
 
+VLM как детектор: учитель `vlm-<модель>` (например, `vlm-qwen3-vl-8b`) спрашивает модель с llama-swap и разбирает
+рамки из JSON-ответа (`bbox_2d` 0–1000 у Qwen, `box_2d` [y1,x1,y2,x2] у моделей Google). Уверенности у рамок нет.
+Суффикс `-g2` режет кадр на сетку 2×2 с перекрытием — для мелких объектов (у варианта свой кэш):
+`--teachers vlm-qwen3-vl-8b,vlm-qwen3-vl-8b-g2`. Картинка уменьшается до `VLM_DET_MAX_SIDE` (1280) по длинной стороне.
+
 Главный эксперимент — ученик на метках ансамбля: `python -m experiments.student --out runs/<имя> --cycle "A,B>C" ...`
 обучает YOLOv8n на метках групп A и B при стратегиях none / auto@T / hybrid@T / manual и меряет mAP на группе C по эталону.
 Группа — домен кадра (день съёмки) или `--group-regex` по имени файла; `--groups` печатает группы. Отчёт — `runs/<имя>/student/`.

@@ -55,8 +55,11 @@ def open_vocab(name: str) -> Teacher:
         return YoloWorldTeacher(name, size=m.group(1) if m else "l")
     if n.startswith("owlv2") or n.startswith("owl-v2"):
         return Owlv2Teacher(name, large="large" in n)
+    if n.startswith(("vlm-", "vlm_")):
+        from .vlm import VlmDetectorTeacher  # мультимодальная модель с llama-swap, рамки — текстом
+        return VlmDetectorTeacher(name)
     raise TeacherError(f"Unknown open-vocabulary teacher {name!r}: expected grounding-dino*, mm-grounding-dino*, "
-                       f"llmdet*, yolo-world*, owlv2*")
+                       f"llmdet*, yolo-world*, owlv2*, vlm-<модель>")
 
 
 class _HfDetector(Teacher):

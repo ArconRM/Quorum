@@ -9,6 +9,7 @@
                       llmdet[-large]                → iSEE-Laboratory/llmdet_large
                       yolo-world[-s|-m|-l|-x]       → Ultralytics yolov8*-worldv2.pt
                       owlv2[-base|-large]           → google/owlv2-*-ensemble
+                      vlm-<модель>                  → мультимодальная модель с llama-swap, рамки в JSON
   Detector:           <имя файла весов в MODELS_DIR без .pt>, например yolov8l-plates
   Vlm:                имя модели на OpenAI-совместимом сервере (llama-swap / llama.cpp),
                       можно переопределить картой TEACHER_MAP_FILE (JSON: {"имя учителя": "id модели"})
