@@ -29,6 +29,17 @@ ssdlite640a (плюс мелкие якоря) или fasterrcnn.
   hybrid@T  кадры с согласием ≥ T принимаются, остальные размечает человек;
   manual    все кадры размечает человек (верхняя граница).
 
+Стратегии с заданным бюджетом человека p (доля накопленных кадров цикла; кадры, проверенные в прошлых
+циклах, остаются проверенными, новые добираются до доли p) — для сравнения при равном ручном труде:
+  random@p  человеку случайные кадры;
+  agree@p   человеку кадры с наименьшим согласием учителей (hybrid с бюджетом вместо порога);
+  conf@p    человеку кадры, где меньше всего уверен лучший учитель (--conf-teacher или лучший на калибровке);
+  mix@p     человеку кадры с наименьшим произведением согласия и уверенности лучшего учителя;
+  uncert@p  человеку кадры, где меньше всего уверен ученик прошлого цикла этой же стратегии
+            (классическое активное обучение; в первом цикле — случайно; только YOLO).
+Без человека:
+  single@<учитель>  метки одного учителя (дистилляция одной большой модели).
+
 Пороги уверенности учителей нельзя подбирать по проверочным кадрам. Они либо задаются через --min-score,
 либо подбираются на небольшой калибровочной выборке из обучающих групп первого цикла (--tune-frames):
 это тоже ручная разметка, её объём печатается в сводке.
@@ -63,9 +74,13 @@ log = logging.getLogger("experiments.student")
 
 @dataclass(frozen=True)
 class Strategy:
-    name: str        # как в командной строке: none, auto@0.85, hybrid@0.7, manual
-    kind: str        # none | auto | hybrid | manual
-    threshold: float = 0.0
+    name: str        # как в командной строке: none, auto@0.85, hybrid@0.7, manual, random@0.2, single@owlv2
+    kind: str        # none | auto | hybrid | manual | random | agree | conf | mix | uncert | single
+    threshold: float = 0.0   # порог согласия (auto, hybrid) или доля кадров человеку (бюджетные стратегии)
+    teacher: str = ""        # single
+
+
+BUDGET_KINDS = ("random", "agree", "conf", "mix", "uncert")
 
 
 def parse_strategies(text: str) -> list[Strategy]:
@@ -76,8 +91,13 @@ def parse_strategies(text: str) -> list[Strategy]:
             out.append(Strategy(part, kind))
         elif kind in ("auto", "hybrid") and value:
             out.append(Strategy(part, kind, float(value)))
+        elif kind in BUDGET_KINDS and value and 0 <= float(value) <= 1:
+            out.append(Strategy(part, kind, float(value)))
+        elif kind == "single" and value:
+            out.append(Strategy(part, kind, teacher=value))
         else:
-            raise SystemExit(f"--strategies: не понял {part!r}; примеры: none, auto@0.85, hybrid@0.7, manual")
+            raise SystemExit(f"--strategies: не понял {part!r}; примеры: none, auto@0.85, hybrid@0.7, manual, "
+                             f"random@0.2, agree@0.2, conf@0.2, mix@0.2, uncert@0.2, single@owlv2-large")
     return out
 
 
@@ -140,23 +160,95 @@ class Assembled:
     label_accuracy: float  # доля кадров выборки с полностью верной меткой
 
 
-def assemble(frames: list[dict], strategy: Strategy) -> Assembled:
-    """frames — элементы evaluate()['frames']: item (эталон), consensus, correct. Метка — рамки или текст."""
+def assemble(frames: list[dict], strategy: Strategy, human_ids: set[str] | None = None) -> Assembled:
+    """frames — элементы evaluate()['frames']: item (эталон), consensus, correct, votes. Метка — рамки или текст.
+    human_ids — кадры, отданные человеку бюджетной стратегией (select_budget)."""
     samples, human, dropped, right = [], 0, 0, 0
     for f in frames:
         item, consensus = f["item"], f["consensus"]
         confident = consensus.agreement >= strategy.threshold
-        if strategy.kind == "manual" or (strategy.kind == "hybrid" and not confident):
+        if strategy.kind in BUDGET_KINDS:
+            to_human = item.frame_id in (human_ids or set())
+        else:
+            to_human = strategy.kind == "manual" or (strategy.kind == "hybrid" and not confident)
+        if to_human:
             boxes, text, ok = item.boxes, item.text, True
             human += 1
         elif strategy.kind == "auto" and not confident:
             dropped += 1
             continue
+        elif strategy.kind == "single":
+            own = f.get("single", {})          # ответы учителя с его собственным порогом (если подобран)
+            vote = own.get(strategy.teacher) or next((v for v in f["votes"] if v.teacher == strategy.teacher), None)
+            if vote is None:
+                raise SystemExit(f"single@{strategy.teacher}: нет такого учителя; есть {[v.teacher for v in f['votes']]}")
+            boxes, text = vote.boxes, vote.text or ""
+            ok = (ev.match(boxes, item.boxes)[1:] == (0, 0)) if item.boxes or boxes else text == item.text
         else:
             boxes, text, ok = consensus.boxes, consensus.text or "", f["correct"]
         right += ok
         samples.append(Sample(stem_of(item.frame_id), item.path, list(boxes), text))
     return Assembled(samples, len(frames), human, dropped, round(right / max(len(samples), 1), 4))
+
+
+def _tiebreak(seed: int, frame_id: str) -> float:
+    """Детерминированное случайное число кадра: одинаковое между циклами и запусками."""
+    return random.Random(f"{seed}:{frame_id}").random()
+
+
+def select_budget(pool: list[dict], share: float, scores: dict[str, float], already: set[str], seed: int) -> set[str]:
+    """Кадры человеку: проверенные раньше остаются, новые добираются по возрастанию score до доли share пула."""
+    ids = {f["item"].frame_id for f in pool}
+    chosen = already & ids
+    need = round(share * len(pool)) - len(chosen)
+    rest = sorted((fid for fid in ids - chosen), key=lambda fid: (scores.get(fid, 0.0), _tiebreak(seed, fid)))
+    return chosen | set(rest[:max(need, 0)])
+
+
+def frame_scores(kind: str, pool: list[dict], certainty: dict[str, float] | None = None) -> dict[str, float]:
+    """Чем меньше score, тем раньше кадр уходит человеку."""
+    if kind == "random":
+        return {}
+    if kind == "agree":
+        return {f["item"].frame_id: f["consensus"].agreement for f in pool}
+    if kind == "conf":
+        return {f["item"].frame_id: f["teacher_conf"] for f in pool}
+    if kind == "mix":
+        return {f["item"].frame_id: f["consensus"].agreement * f["teacher_conf"] for f in pool}
+    if kind == "uncert":
+        return certainty or {}
+    raise ValueError(kind)
+
+
+def teacher_confidence(out: Path, teacher: str, min_scores: dict[str, float], max_area: dict[str, float]) -> dict[str, float]:
+    """Уверенность одного учителя в кадре. Детекция: минимальный score принятых рамок; если рамок нет —
+    1 − максимальный score отброшенных порогом. Текст: уверенность из ответа, отказ — 0."""
+    preds = ev.load_predictions(out)
+    if teacher not in preds:
+        raise SystemExit(f"--conf-teacher: нет предсказаний {teacher!r}; есть {sorted(preds)}")
+    preds = {teacher: preds[teacher]}
+    ev.apply_max_area(preds, max_area)
+    threshold = min_scores.get(teacher, 0.0)
+    conf = {}
+    for fid, row in preds[teacher].items():
+        boxes = ev.boxes_of(row)
+        if row.get("text") is not None and not boxes:
+            conf[fid] = float(row.get("confidence") or 0.0) if row.get("text") else 0.0
+            continue
+        kept = [b.score for b in boxes if b.score >= threshold]
+        conf[fid] = min(kept) if kept else 1.0 - max((b.score for b in boxes), default=0.0)
+    return conf
+
+
+def best_teacher(frames: list[dict], ids: set[str]) -> str:
+    """Учитель с наибольшей долей полностью верных кадров на калибровочной выборке."""
+    score: dict[str, int] = {}
+    for f in frames:
+        if f["item"].frame_id not in ids:
+            continue
+        for v in f["votes"]:
+            score[v.teacher] = score.get(v.teacher, 0) + (ev.match(v.boxes, f["item"].boxes)[1:] == (0, 0))
+    return max(sorted(score), key=lambda t: score[t])
 
 
 # ---------------- обучение и оценка (Ultralytics) ----------------
@@ -193,6 +285,21 @@ def eval_yolo(job_dir: Path, weights: str, samples: list[Sample], imgsz: int) ->
                           workers=0, plots=False, verbose=False, project=str(job_dir), name="metrics", exist_ok=True)
     return {"map50": round(float(m.box.map50), 4), "map50_95": round(float(m.box.map), 4),
             "precision": round(float(m.box.mp), 4), "recall": round(float(m.box.mr), 4)}
+
+
+def certainty_yolo(weights: str, samples: list[Sample], imgsz: int) -> dict[str, float]:
+    """Уверенность ученика в кадре: 1 − максимальная неуверенность рамки (1 − |2c − 1|, рамки с c ≥ 0,05).
+    Кадр без рамок — 1 (ученик уверен, что номеров нет)."""
+    from ultralytics import YOLO
+    from quorum_worker.students import yolo
+
+    model = YOLO(weights)
+    out = {}
+    for s in samples:
+        r = next(iter(model.predict(s.path, conf=0.05, imgsz=imgsz, device=yolo._device(), verbose=False)))
+        cs = [float(c) for c in r.boxes.conf.tolist()] if r.boxes is not None else []
+        out[s.frame_id] = 1.0 - max((1 - abs(2 * c - 1) for c in cs), default=0.0)
+    return out
 
 
 def train_crnn(job_dir: Path, samples: list[Sample], start: str, epochs: int, imgsz: int, seed: int) -> str:
@@ -251,8 +358,9 @@ def _levenshtein(a: str, b: str) -> int:
 def run_experiment(frames: list[dict], groups: dict[str, str], cycles: list[Cycle], strategies: list[Strategy],
                    results_file: Path, work: Path, epochs: int, imgsz: int, seed: int, init: str, base: str,
                    train_fn: Callable = train_yolo, eval_fn: Callable = eval_yolo, task: str = "detection",
-                   fraction: float = 1.0) -> list[dict]:
-    """Все пары (цикл, стратегия). Готовые строки берутся из results.jsonl — запуск можно прерывать."""
+                   fraction: float = 1.0, certainty_fn: Callable | None = certainty_yolo) -> list[dict]:
+    """Все пары (цикл, стратегия). Готовые строки берутся из results.jsonl — запуск можно прерывать.
+    Выбор кадров бюджетных стратегий детерминирован, поэтому при продолжении он восстанавливается заново."""
     done = {}
     if results_file.is_file():
         for line in results_file.read_text(encoding="utf-8").splitlines():
@@ -268,6 +376,7 @@ def run_experiment(frames: list[dict], groups: dict[str, str], cycles: list[Cycl
                 raise SystemExit(f"Цикл {c.index}: нет кадров группы {g!r}; есть {sorted(by_group)}")
 
     rows = []
+    checked: dict[str, set[str]] = {}   # бюджетная стратегия → кадры, уже проверенные человеком
     for c in cycles:
         pool = [f for g in c.train for f in by_group[g]]
         if fraction < 1.0:
@@ -278,14 +387,35 @@ def run_experiment(frames: list[dict], groups: dict[str, str], cycles: list[Cycl
         test = [Sample(stem_of(f["item"].frame_id), f["item"].path, list(f["item"].boxes), f["item"].text)
                 for g in c.test for f in by_group[g]]
         for s in strategies:
+            human_ids = None
+            if s.kind in BUDGET_KINDS:
+                saved = done.get((c.index, s.name), {}).get("human_ids")
+                if saved is not None:     # uncert: выбор зависел от весов ученика и сохранён в строке
+                    human_ids = set(saved)
+                else:
+                    certainty = None
+                    previous = work / f"c{c.index - 1}_{re.sub(r'[^0-9a-zA-Z]+', '_', s.name)}" / "best.pt"
+                    if s.kind == "uncert" and previous.is_file() and certainty_fn is not None:
+                        fresh = [f for f in pool if f["item"].frame_id not in checked.get(s.name, set())]
+                        by_stem = certainty_fn(str(previous), [Sample(stem_of(f["item"].frame_id), f["item"].path, [], "")
+                                                               for f in fresh], imgsz)
+                        certainty = {f["item"].frame_id: by_stem[stem_of(f["item"].frame_id)] for f in fresh}
+                    elif s.kind == "uncert" and c.index > 1:
+                        log.warning("Cycle %d, %s: нет весов прошлого цикла (%s) — кадры выбираются случайно",
+                                    c.index, s.name, previous)
+                    human_ids = select_budget(pool, s.threshold, frame_scores(s.kind, pool, certainty),
+                                              checked.get(s.name, set()), seed)
+                checked[s.name] = human_ids
             if (c.index, s.name) in done:
                 rows.append(done[(c.index, s.name)])
                 continue
-            a = assemble(pool, s)
+            a = assemble(pool, s, human_ids)
             row = {"cycle": c.index, "strategy": s.name, "train_groups": "+".join(c.train),
                    "test_groups": "+".join(c.test), "pool_frames": a.pool, "train_frames": len(a.samples),
                    "human_frames": a.human, "human_fraction": round(a.human / max(a.pool, 1), 4),
                    "dropped_frames": a.dropped, "label_accuracy": a.label_accuracy, "test_frames": len(test)}
+            if s.kind == "uncert":   # выбор зависит от весов ученика — сохраняем, чтобы продолжение не пересчитывало
+                row["human_ids"] = sorted(human_ids)
             job = work / f"c{c.index}_{re.sub(r'[^0-9a-zA-Z]+', '_', s.name)}"
             key, columns = METRICS[task]
             if not any(x.boxes or x.text for x in a.samples):
@@ -405,6 +535,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--fraction", type=float, default=1.0,
                     help="доля накопленных кадров цикла для обучения (кривая обучения), выборка зависит от --seed")
+    ap.add_argument("--conf-teacher", default="",
+                    help="учитель для стратегий conf@p и mix@p; по умолчанию лучший на калибровочной выборке")
     ap.add_argument("--report", default="student", help="имя каталога отчёта внутри --out")
     ap.add_argument("--groups", action="store_true", help="только показать группы и число кадров в них")
     args = ap.parse_args()
@@ -440,6 +572,7 @@ def main() -> None:
     weights, min_scores, max_area = parse(args.weights), parse(args.min_score), parse(args.max_area)
 
     header = []
+    calibration: set[str] = set()
     if args.tune_frames > 0 and task == "detection":   # у VLM нет порога уверенности — подбирать нечего
         candidates = sorted(i.frame_id for i in items if groups[i.frame_id] in cycles[0].train)
         random.Random(args.seed).shuffle(candidates)
@@ -465,6 +598,31 @@ def main() -> None:
         log.info(line)
 
     result = ev.evaluate(out, weights, min_scores, only, max_area)
+    if any(s.kind in ("conf", "mix") for s in strategies):
+        teacher = args.conf_teacher or (best_teacher(result["frames"], calibration) if calibration else "")
+        if not teacher:
+            raise SystemExit("conf@p и mix@p: задай --conf-teacher (калибровочной выборки нет)")
+        conf = teacher_confidence(out, teacher, min_scores, max_area)
+        for f in result["frames"]:
+            f["teacher_conf"] = conf.get(f["item"].frame_id, 0.0)
+        header.append(f"Уверенность для conf@p и mix@p: {teacher}"
+                      f"{'' if args.conf_teacher else ' (лучший учитель на калибровочной выборке)'}.")
+    singles = sorted({s.teacher for s in strategies if s.kind == "single"})
+    if singles and calibration:
+        # Одному учителю нужен свой порог: подобранный для тройки рассчитан на то, что ошибки отсеет голосование.
+        own = {}
+        for t in singles:
+            th, acc = ev.tune_min_scores(out, weights, {}, [t], max_area, calibration)
+            own[t] = th[t]
+            single_frames = ev.evaluate(out, weights, th, [t], max_area)["frames"]
+            for f, sf in zip(result["frames"], single_frames, strict=True):
+                assert f["item"].frame_id == sf["item"].frame_id
+                f.setdefault("single", {})[t] = sf["votes"][0]
+        header.append(f"Пороги учителей для single@: {own} (подобраны для каждого отдельно на той же калибровке).")
+    if any(s.kind == "uncert" for s in strategies) and (task != "detection" or args.student != "yolo"):
+        raise SystemExit("uncert@p сейчас только для YOLO")
+    if any(s.kind in BUDGET_KINDS for s in strategies):
+        header.append("Бюджетные стратегии: доля кадров человеку задана, проверенные кадры прошлых циклов остаются проверенными.")
     report = out / args.report
     report.mkdir(exist_ok=True)
     (report / "config.json").write_text(json.dumps(vars(args) | {"out": str(out), "min_score_used": min_scores,

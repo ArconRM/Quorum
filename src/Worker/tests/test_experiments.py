@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -166,6 +167,76 @@ def test_student_experiment_runs_every_pair_once_and_resumes(tmp_path):
     with pytest.raises(SystemExit):
         run_experiment(frames, groups, parse_cycles(["d1>d9"]), parse_strategies("none"), tmp_path / "r.jsonl",
                        tmp_path / "w", 1, 64, 0, "fresh", "yolov8n.pt", train_fn=fake_train, eval_fn=fake_eval)
+
+
+def test_student_budget_strategies_are_parsed():
+    from experiments.student import parse_strategies
+
+    s = parse_strategies("random@0.2,agree@0.12,conf@0.3,mix@0.3,uncert@0.1,single@owlv2-large")
+    assert [(x.kind, x.threshold, x.teacher) for x in s] == [
+        ("random", 0.2, ""), ("agree", 0.12, ""), ("conf", 0.3, ""), ("mix", 0.3, ""), ("uncert", 0.1, ""),
+        ("single", 0.0, "owlv2-large")]
+    for bad in ("random", "random@1.5", "single"):
+        with pytest.raises(SystemExit):
+            parse_strategies(bad)
+
+
+def test_student_budget_goes_to_lowest_scores_and_single_uses_one_teacher(tmp_path):
+    from experiments.student import Strategy, assemble, frame_scores, select_budget
+
+    day1 = [f for f in _student_frames(tmp_path) if f["item"].domain == "d1"]
+    for i, f in enumerate(day1):
+        f["teacher_conf"] = 1.0 - i / 100           # у последних кадров уверенность ниже
+    agree = select_budget(day1, 0.4, frame_scores("agree", day1), set(), 0)
+    assert agree == {f"d1/images/f{k:02d}.jpg" for k in range(4)}     # ровно кадры с согласием 0.5
+    a = assemble(day1, Strategy("agree@0.4", "agree", 0.4), agree)
+    assert (a.human, a.label_accuracy) == (4, 1.0)
+    conf = select_budget(day1, 0.2, frame_scores("conf", day1), set(), 0)
+    assert conf == {"d1/images/f08.jpg", "d1/images/f09.jpg"}
+    mix = select_budget(day1, 0.2, frame_scores("mix", day1), set(), 0)
+    assert mix == {"d1/images/f02.jpg", "d1/images/f03.jpg"}         # низкое согласие × самая низкая уверенность
+    rnd = select_budget(day1, 0.3, frame_scores("random", day1), set(), 0)
+    assert len(rnd) == 3 and rnd == select_budget(day1, 0.3, {}, set(), 0)      # детерминирован
+    assert select_budget(day1, 0.3, {}, set(), 0) != select_budget(day1, 0.3, {}, set(), 1)
+    single_b = assemble(day1, Strategy("single@b", "single", teacher="b"))
+    assert (single_b.human, single_b.label_accuracy) == (0, 0.6)
+    assert assemble(day1, Strategy("single@a", "single", teacher="a")).label_accuracy == 1.0
+    with pytest.raises(SystemExit):
+        assemble(day1, Strategy("single@c", "single", teacher="c"))
+
+
+def test_student_budget_keeps_checked_frames_between_cycles(tmp_path):
+    from experiments.student import parse_cycles, parse_strategies, run_experiment
+
+    frames = _student_frames(tmp_path)
+    # d1 — 10 кадров; день 2 делим на d2a (f00–f04) и d2b (f05–f09)
+    groups = {f["item"].frame_id: f["item"].domain if f["item"].domain == "d1"
+              else ("d2a" if int(f["item"].frame_id[-6:-4]) < 5 else "d2b") for f in frames}
+
+    def fake_train(job, samples, start, epochs, imgsz, seed):
+        job.mkdir(parents=True, exist_ok=True)
+        (job / "best.pt").write_text("w")
+        return str(job / "best.pt")
+
+    asked = []
+
+    def fake_certainty(weights, samples, imgsz):
+        asked.append((Path(weights).parent.name, len(samples)))
+        return {s.frame_id: 0.0 if s.frame_id == "d2__images__f04" else 1.0 for s in samples}
+
+    fake_eval = lambda job, weights, samples, imgsz: {"map50": 0.5, "map50_95": 0.1, "precision": 0.5, "recall": 0.5}
+    args = (frames, groups, parse_cycles(["d1>d2b", "d1,d2a>d2b"]), parse_strategies("random@0.3,uncert@0.2"),
+            tmp_path / "results.jsonl", tmp_path / "work", 1, 64, 0, "fresh", "yolov8n.pt")
+    rows = run_experiment(*args, train_fn=fake_train, eval_fn=fake_eval, certainty_fn=fake_certainty)
+    cell = {(r["cycle"], r["strategy"]): r for r in rows}
+    assert [cell[(1, "random@0.3")]["human_frames"], cell[(2, "random@0.3")]["human_frames"]] == [3, 4]
+    assert [cell[(1, "uncert@0.2")]["human_frames"], cell[(2, "uncert@0.2")]["human_frames"]] == [2, 3]
+    assert asked == [("c1_uncert_0_2", 13)]          # цикл 1 — случайно; цикл 2 — ученик цикла 1, без уже проверенных
+    first, second = set(cell[(1, "uncert@0.2")]["human_ids"]), set(cell[(2, "uncert@0.2")]["human_ids"])
+    assert first < second and second - first == {"d2/images/f04.jpg"}
+
+    again = run_experiment(*args, train_fn=fake_train, eval_fn=fake_eval, certainty_fn=fake_certainty)
+    assert again == rows and len(asked) == 1         # продолжение берёт выбор из кэша
 
 
 # ---------------- experiments.student: распознавание текста ----------------
