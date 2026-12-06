@@ -1,0 +1,32 @@
+{
+  "out": "/app/runs/detect_v3",
+  "cycle": [
+    "20240319>20240320"
+  ],
+  "strategies": "none,hybrid@0.85,manual,random@0.3,agree@0.3,conf@0.3,mix@0.3,single@owlv2-large",
+  "group_regex": "_(2024\\d{4})\\d{6}_",
+  "random_groups": 0,
+  "teachers": "mm-grounding-dino-large,llmdet-large,owlv2-large",
+  "weights": "",
+  "min_score": "",
+  "max_area": "",
+  "tune_frames": 200,
+  "epochs": null,
+  "imgsz": 640,
+  "student": "yolo",
+  "base": null,
+  "init": "fresh",
+  "seed": 2,
+  "fraction": 1.0,
+  "conf_teacher": "",
+  "report": "budget_s2",
+  "groups": false,
+  "min_score_used": {
+    "llmdet-large": 0.45,
+    "mm-grounding-dino-large": 0.35,
+    "owlv2-large": 0.5
+  },
+  "task": "detection",
+  "epochs_used": 30,
+  "base_used": "yolov8n.pt"
+}
