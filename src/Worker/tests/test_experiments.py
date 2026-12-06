@@ -232,6 +232,11 @@ def test_student_split_budget_mixes_disagreement_and_random(tmp_path):
     assert len(picked) == 8 and len(picked & low) >= 4      # половина по согласию, половина случайно
     assert select_budget(frames, 0.4, frame_scores("split", frames), set(), 0, 0.0) == low
     assert assemble(frames, s, picked).human == 8
+    # Все кадры с одинаковым согласием: случайная половина split не должна повторять порядок random@p.
+    same = {f["item"].frame_id: 1.0 for f in frames}
+    rnd = select_budget(frames, 0.5, {}, set(), 0)
+    mixed = select_budget(frames, 0.5, same, set(), 0, 0.5)
+    assert mixed != rnd
 
 
 def test_student_budget_keeps_checked_frames_between_cycles(tmp_path):

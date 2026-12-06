@@ -220,7 +220,8 @@ def select_budget(pool: list[dict], share: float, scores: dict[str, float], alre
     n_random = round(need * random_ratio)
     by_score = sorted((fid for fid in ids - chosen), key=lambda fid: (scores.get(fid, 0.0), _tiebreak(seed, fid)))
     chosen |= set(by_score[:need - n_random])
-    by_chance = sorted((fid for fid in ids - chosen), key=lambda fid: _tiebreak(seed, fid))
+    # Отдельная «соль»: иначе случайная часть совпадала бы с порядком random@p и равных по согласию кадров.
+    by_chance = sorted((fid for fid in ids - chosen), key=lambda fid: _tiebreak(seed, "split:" + fid))
     return chosen | set(by_chance[:n_random])
 
 

@@ -1,0 +1,34 @@
+{
+  "out": "/app/runs/aau_vehicle",
+  "cycle": [
+    "1>2",
+    "1,2>3",
+    "1,2,3>4,5"
+  ],
+  "strategies": "random@0.3,agree@0.3,split@0.3:0.5,none,manual",
+  "group_regex": "-(\\d)/images",
+  "random_groups": 0,
+  "teachers": "",
+  "weights": "",
+  "min_score": "",
+  "max_area": "",
+  "tune_frames": 200,
+  "epochs": null,
+  "imgsz": 640,
+  "student": "yolo",
+  "base": null,
+  "init": "fresh",
+  "seed": 1,
+  "fraction": 1.0,
+  "conf_teacher": "",
+  "report": "budget_s1",
+  "groups": false,
+  "min_score_used": {
+    "llmdet-large": 0.65,
+    "mm-grounding-dino-large": 0.3,
+    "owlv2-large": 0.1
+  },
+  "task": "detection",
+  "epochs_used": 30,
+  "base_used": "yolov8n.pt"
+}
