@@ -3,7 +3,7 @@
   "cycle": [
     "20240319>20240320"
   ],
-  "strategies": "none,hybrid@0.85,manual,random@0.3,agree@0.3,conf@0.3,mix@0.3,single@owlv2-large",
+  "strategies": "split@0.3:0.5,split@0.3:0.3",
   "group_regex": "_(2024\\d{4})\\d{6}_",
   "random_groups": 0,
   "teachers": "mm-grounding-dino-large,llmdet-large,owlv2-large",

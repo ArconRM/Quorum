@@ -205,6 +205,35 @@ def test_student_budget_goes_to_lowest_scores_and_single_uses_one_teacher(tmp_pa
         assemble(day1, Strategy("single@c", "single", teacher="c"))
 
 
+def test_student_teacher_confidence_and_best_teacher(tmp_path):
+    from experiments.student import best_teacher, teacher_confidence
+
+    frames = _student_frames(tmp_path)
+    conf = teacher_confidence(tmp_path / "run", "b", {"b": 0.85}, {})
+    assert conf["d1/images/f00.jpg"] == 1.0                # рамок нет вовсе — учитель уверен, что номера нет
+    assert conf["d1/images/f05.jpg"] == pytest.approx(0.2)  # рамка 0.8 отброшена порогом 0.85
+    assert teacher_confidence(tmp_path / "run", "b", {}, {})["d1/images/f05.jpg"] == pytest.approx(0.8)
+    assert best_teacher(frames, {f["item"].frame_id for f in frames}) == "a"
+    with pytest.raises(SystemExit):
+        teacher_confidence(tmp_path / "run", "zzz", {}, {})
+
+
+def test_student_split_budget_mixes_disagreement_and_random(tmp_path):
+    from experiments.student import assemble, frame_scores, parse_strategies, select_budget
+
+    s = parse_strategies("split@0.3:0.5")[0]
+    assert (s.kind, s.threshold, s.ratio) == ("split", 0.3, 0.5)
+    for bad in ("split@0.3", "split@0.3:2", "split@x:0.5"):
+        with pytest.raises(SystemExit):
+            parse_strategies(bad)
+    frames = _student_frames(tmp_path)                       # 20 кадров, у 8 согласие 0.5
+    low = {f["item"].frame_id for f in frames if f["consensus"].agreement < 1}
+    picked = select_budget(frames, 0.4, frame_scores("split", frames), set(), 0, 0.5)
+    assert len(picked) == 8 and len(picked & low) >= 4      # половина по согласию, половина случайно
+    assert select_budget(frames, 0.4, frame_scores("split", frames), set(), 0, 0.0) == low
+    assert assemble(frames, s, picked).human == 8
+
+
 def test_student_budget_keeps_checked_frames_between_cycles(tmp_path):
     from experiments.student import parse_cycles, parse_strategies, run_experiment
 

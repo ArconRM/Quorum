@@ -37,6 +37,8 @@ ssdlite640a (плюс мелкие якоря) или fasterrcnn.
   mix@p     человеку кадры с наименьшим произведением согласия и уверенности лучшего учителя;
   uncert@p  человеку кадры, где меньше всего уверен ученик прошлого цикла этой же стратегии
             (классическое активное обучение; в первом цикле — случайно; только YOLO).
+  split@p:r смешанный бюджет: доля r новых кадров человеку — случайно, остальные — по наименьшему согласию
+            (split@0.3:0.5 — 30% кадров, половина случайно, половина по согласию).
 Без человека:
   single@<учитель>  метки одного учителя (дистилляция одной большой модели).
 
@@ -78,9 +80,10 @@ class Strategy:
     kind: str        # none | auto | hybrid | manual | random | agree | conf | mix | uncert | single
     threshold: float = 0.0   # порог согласия (auto, hybrid) или доля кадров человеку (бюджетные стратегии)
     teacher: str = ""        # single
+    ratio: float = 0.0       # split: доля бюджета, выбираемая случайно
 
 
-BUDGET_KINDS = ("random", "agree", "conf", "mix", "uncert")
+BUDGET_KINDS = ("random", "agree", "conf", "mix", "uncert", "split")
 
 
 def parse_strategies(text: str) -> list[Strategy]:
@@ -91,14 +94,25 @@ def parse_strategies(text: str) -> list[Strategy]:
             out.append(Strategy(part, kind))
         elif kind in ("auto", "hybrid") and value:
             out.append(Strategy(part, kind, float(value)))
-        elif kind in BUDGET_KINDS and value and 0 <= float(value) <= 1:
+        elif kind == "split" and value.count(":") == 1 and all(
+                _is_share(x) for x in value.split(":")):
+            share, ratio = (float(x) for x in value.split(":"))
+            out.append(Strategy(part, kind, share, ratio=ratio))
+        elif kind in BUDGET_KINDS and kind != "split" and _is_share(value):
             out.append(Strategy(part, kind, float(value)))
         elif kind == "single" and value:
             out.append(Strategy(part, kind, teacher=value))
         else:
             raise SystemExit(f"--strategies: не понял {part!r}; примеры: none, auto@0.85, hybrid@0.7, manual, "
-                             f"random@0.2, agree@0.2, conf@0.2, mix@0.2, uncert@0.2, single@owlv2-large")
+                             f"random@0.2, agree@0.2, conf@0.2, mix@0.2, uncert@0.2, split@0.3:0.5, single@owlv2-large")
     return out
+
+
+def _is_share(text: str) -> bool:
+    try:
+        return 0 <= float(text) <= 1
+    except ValueError:
+        return False
 
 
 @dataclass(frozen=True)
@@ -196,20 +210,25 @@ def _tiebreak(seed: int, frame_id: str) -> float:
     return random.Random(f"{seed}:{frame_id}").random()
 
 
-def select_budget(pool: list[dict], share: float, scores: dict[str, float], already: set[str], seed: int) -> set[str]:
-    """Кадры человеку: проверенные раньше остаются, новые добираются по возрастанию score до доли share пула."""
+def select_budget(pool: list[dict], share: float, scores: dict[str, float], already: set[str], seed: int,
+                  random_ratio: float = 0.0) -> set[str]:
+    """Кадры человеку: проверенные раньше остаются, новые добираются по возрастанию score до доли share пула.
+    random_ratio — доля новых кадров, которые выбираются случайно (смешанный бюджет split@p:r)."""
     ids = {f["item"].frame_id for f in pool}
-    chosen = already & ids
-    need = round(share * len(pool)) - len(chosen)
-    rest = sorted((fid for fid in ids - chosen), key=lambda fid: (scores.get(fid, 0.0), _tiebreak(seed, fid)))
-    return chosen | set(rest[:max(need, 0)])
+    chosen = set(already & ids)
+    need = max(round(share * len(pool)) - len(chosen), 0)
+    n_random = round(need * random_ratio)
+    by_score = sorted((fid for fid in ids - chosen), key=lambda fid: (scores.get(fid, 0.0), _tiebreak(seed, fid)))
+    chosen |= set(by_score[:need - n_random])
+    by_chance = sorted((fid for fid in ids - chosen), key=lambda fid: _tiebreak(seed, fid))
+    return chosen | set(by_chance[:n_random])
 
 
 def frame_scores(kind: str, pool: list[dict], certainty: dict[str, float] | None = None) -> dict[str, float]:
     """Чем меньше score, тем раньше кадр уходит человеку."""
     if kind == "random":
         return {}
-    if kind == "agree":
+    if kind in ("agree", "split"):
         return {f["item"].frame_id: f["consensus"].agreement for f in pool}
     if kind == "conf":
         return {f["item"].frame_id: f["teacher_conf"] for f in pool}
@@ -404,7 +423,7 @@ def run_experiment(frames: list[dict], groups: dict[str, str], cycles: list[Cycl
                         log.warning("Cycle %d, %s: нет весов прошлого цикла (%s) — кадры выбираются случайно",
                                     c.index, s.name, previous)
                     human_ids = select_budget(pool, s.threshold, frame_scores(s.kind, pool, certainty),
-                                              checked.get(s.name, set()), seed)
+                                              checked.get(s.name, set()), seed, s.ratio)
                 checked[s.name] = human_ids
             if (c.index, s.name) in done:
                 rows.append(done[(c.index, s.name)])
