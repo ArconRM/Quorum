@@ -1,0 +1,524 @@
+ Image quorum/worker-gpu:latest Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 550B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile.gpu
+#2 transferring dockerfile: 1.93kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/pytorch/pytorch:2.7.1-cuda12.6-cudnn9-runtime
+#3 DONE 1.6s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 195B done
+#4 DONE 0.0s
+
+#5 [ 1/12] FROM docker.io/pytorch/pytorch:2.7.1-cuda12.6-cudnn9-runtime@sha256:2b59b1b91885677814f78be1f8df48a25d5dc952eb6580eaecfefca510f9afd3
+#5 resolve docker.io/pytorch/pytorch:2.7.1-cuda12.6-cudnn9-runtime@sha256:2b59b1b91885677814f78be1f8df48a25d5dc952eb6580eaecfefca510f9afd3 done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 4.57kB done
+#6 DONE 0.0s
+
+#7 [ 8/12] COPY src/Worker/experiments ./experiments
+#7 CACHED
+
+#8 [ 2/12] WORKDIR /app
+#8 CACHED
+
+#9 [ 4/12] COPY src/Worker/requirements.txt src/Worker/requirements-gpu.txt ./
+#9 CACHED
+
+#10 [ 5/12] RUN pip install --no-cache-dir -r requirements-gpu.txt
+#10 CACHED
+
+#11 [ 7/12] COPY src/Worker/quorum_worker ./quorum_worker
+#11 CACHED
+
+#12 [ 9/12] COPY src/Worker/tests ./tests
+#12 CACHED
+
+#13 [11/12] RUN python -m grpc_tools.protoc -I protos --python_out=quorum_worker --grpc_python_out=quorum_worker protos/worker.proto  && sed -i 's/^import worker_pb2/from . import worker_pb2/' quorum_worker/worker_pb2_grpc.py
+#13 CACHED
+
+#14 [ 6/12] RUN pip install --no-cache-dir "git+https://github.com/ultralytics/CLIP.git"
+#14 CACHED
+
+#15 [10/12] COPY src/Shared/Quorum.Application/Protos/worker.proto ./protos/worker.proto
+#15 CACHED
+
+#16 [ 3/12] RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 git && rm -rf /var/lib/apt/lists/*
+#16 CACHED
+
+#17 [12/12] WORKDIR /cache/ultralytics/weights
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:f086e21895c261df6046f3349e7e870ac53fc732b339b69dfbd5c0bd1b693c2d done
+#18 exporting config sha256:254f1c52fbb6917692791e7711f435c6651942406434c7a3910042ed2f05a342 done
+#18 exporting attestation manifest sha256:8c0e90f23dad23421e0366b311ea991f3097cfedd8851e10d7456c48495bd331 done
+#18 exporting manifest list sha256:c6b9d85e73d60b2599a8c7315049475d418d970ef5530bd685cb134cd909c4bd done
+#18 naming to docker.io/quorum/worker-gpu:latest done
+#18 unpacking to docker.io/quorum/worker-gpu:latest done
+#18 DONE 0.0s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+ Image quorum/worker-gpu:latest Built 
+ Container quorum-worker-run-cae8c82ef2c4 Creating 
+ Container quorum-worker-run-cae8c82ef2c4 Created 
+2026-12-13 13:39:39,557 INFO experiments.run: Results: /app/runs/camera_v1
+2026-12-13 13:39:39,576 INFO experiments.run: Manifest exists: 6618 frames (выборка не меняется между запусками)
+2026-12-13 13:39:39,583 INFO experiments.run: owlv2: 6618 frames to go (0 cached)
+2026-12-13 13:39:40,296 INFO quorum.worker.vram: Loading google/owlv2-base-patch16-ensemble on cuda
+2026-12-13 13:39:42,498 INFO httpx2: HTTP Request: GET https://huggingface.co/api/agent-harnesses "HTTP/1.1 200 OK"
+2026-12-13 13:39:42,677 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/owlv2-base-patch16-ensemble/revision/main "HTTP/1.1 200 OK"
+Loading weights:   0%|          | 0/418 [00:00<?, ?it/s]Loading weights:   6%|▌         | 23/418 [00:00<00:04, 82.75it/s]Loading weights:  19%|█▉        | 79/418 [00:00<00:01, 244.34it/s]Loading weights:  28%|██▊       | 116/418 [00:00<00:01, 274.59it/s]Loading weights:  38%|███▊      | 159/418 [00:00<00:00, 316.46it/s]Loading weights:  47%|████▋     | 196/418 [00:00<00:00, 325.95it/s]Loading weights:  56%|█████▌    | 233/418 [00:01<00:00, 210.61it/s]Loading weights:  62%|██████▏   | 261/418 [00:01<00:00, 189.24it/s]Loading weights:  68%|██████▊   | 285/418 [00:01<00:00, 188.77it/s]Loading weights:  74%|███████▎  | 308/418 [00:01<00:00, 182.89it/s]Loading weights:  79%|███████▊  | 329/418 [00:01<00:00, 175.05it/s]Loading weights:  83%|████████▎ | 348/418 [00:01<00:00, 139.64it/s]Loading weights:  88%|████████▊ | 366/418 [00:01<00:00, 130.54it/s]Loading weights:  94%|█████████▍| 395/418 [00:02<00:00, 162.86it/s]Loading weights: 100%|██████████| 418/418 [00:02<00:00, 196.74it/s]
+2026-12-13 13:39:45,503 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/owlv2-base-patch16-ensemble "HTTP/1.1 200 OK"
+2026-12-13 13:39:45,680 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/owlv2-base-patch16-ensemble/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-13 13:39:45,861 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/owlv2-base-patch16-ensemble/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-13 13:39:46,037 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/owlv2-base-patch16-ensemble/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-13 13:40:00,218 INFO experiments.run: owlv2: 50/6618, 0.41 s/frame
+2026-12-13 13:40:13,886 INFO experiments.run: owlv2: 100/6618, 0.34 s/frame
+2026-12-13 13:40:27,661 INFO experiments.run: owlv2: 150/6618, 0.32 s/frame
+2026-12-13 13:40:41,114 INFO experiments.run: owlv2: 200/6618, 0.31 s/frame
+2026-12-13 13:40:54,316 INFO experiments.run: owlv2: 250/6618, 0.30 s/frame
+2026-12-13 13:41:07,605 INFO experiments.run: owlv2: 300/6618, 0.29 s/frame
+2026-12-13 13:41:21,179 INFO experiments.run: owlv2: 350/6618, 0.29 s/frame
+2026-12-13 13:41:34,326 INFO experiments.run: owlv2: 400/6618, 0.29 s/frame
+2026-12-13 13:41:47,518 INFO experiments.run: owlv2: 450/6618, 0.28 s/frame
+2026-12-13 13:42:00,793 INFO experiments.run: owlv2: 500/6618, 0.28 s/frame
+2026-12-13 13:42:14,188 INFO experiments.run: owlv2: 550/6618, 0.28 s/frame
+2026-12-13 13:42:28,372 INFO experiments.run: owlv2: 600/6618, 0.28 s/frame
+2026-12-13 13:42:41,982 INFO experiments.run: owlv2: 650/6618, 0.28 s/frame
+2026-12-13 13:42:55,592 INFO experiments.run: owlv2: 700/6618, 0.28 s/frame
+2026-12-13 13:43:09,712 INFO experiments.run: owlv2: 750/6618, 0.28 s/frame
+2026-12-13 13:43:24,041 INFO experiments.run: owlv2: 800/6618, 0.28 s/frame
+2026-12-13 13:43:38,062 INFO experiments.run: owlv2: 850/6618, 0.28 s/frame
+2026-12-13 13:43:52,067 INFO experiments.run: owlv2: 900/6618, 0.28 s/frame
+2026-12-13 13:44:06,012 INFO experiments.run: owlv2: 950/6618, 0.28 s/frame
+2026-12-13 13:44:20,066 INFO experiments.run: owlv2: 1000/6618, 0.28 s/frame
+2026-12-13 13:44:33,741 INFO experiments.run: owlv2: 1050/6618, 0.28 s/frame
+2026-12-13 13:44:47,434 INFO experiments.run: owlv2: 1100/6618, 0.28 s/frame
+2026-12-13 13:45:01,084 INFO experiments.run: owlv2: 1150/6618, 0.28 s/frame
+2026-12-13 13:45:14,627 INFO experiments.run: owlv2: 1200/6618, 0.28 s/frame
+2026-12-13 13:45:28,213 INFO experiments.run: owlv2: 1250/6618, 0.28 s/frame
+2026-12-13 13:45:41,618 INFO experiments.run: owlv2: 1300/6618, 0.28 s/frame
+2026-12-13 13:45:55,139 INFO experiments.run: owlv2: 1350/6618, 0.28 s/frame
+2026-12-13 13:46:08,715 INFO experiments.run: owlv2: 1400/6618, 0.28 s/frame
+2026-12-13 13:46:22,786 INFO experiments.run: owlv2: 1450/6618, 0.28 s/frame
+2026-12-13 13:46:37,321 INFO experiments.run: owlv2: 1500/6618, 0.28 s/frame
+2026-12-13 13:46:52,274 INFO experiments.run: owlv2: 1550/6618, 0.28 s/frame
+2026-12-13 13:47:06,993 INFO experiments.run: owlv2: 1600/6618, 0.28 s/frame
+2026-12-13 13:47:11,398 INFO experiments.run: owlv2: 1650/6618, 0.27 s/frame
+2026-12-13 13:47:15,695 INFO experiments.run: owlv2: 1700/6618, 0.27 s/frame
+2026-12-13 13:47:19,955 INFO experiments.run: owlv2: 1750/6618, 0.26 s/frame
+2026-12-13 13:47:24,392 INFO experiments.run: owlv2: 1800/6618, 0.26 s/frame
+2026-12-13 13:47:28,756 INFO experiments.run: owlv2: 1850/6618, 0.25 s/frame
+2026-12-13 13:47:33,071 INFO experiments.run: owlv2: 1900/6618, 0.25 s/frame
+2026-12-13 13:47:37,428 INFO experiments.run: owlv2: 1950/6618, 0.25 s/frame
+2026-12-13 13:47:41,765 INFO experiments.run: owlv2: 2000/6618, 0.24 s/frame
+2026-12-13 13:47:46,151 INFO experiments.run: owlv2: 2050/6618, 0.24 s/frame
+2026-12-13 13:47:50,515 INFO experiments.run: owlv2: 2100/6618, 0.23 s/frame
+2026-12-13 13:47:54,971 INFO experiments.run: owlv2: 2150/6618, 0.23 s/frame
+2026-12-13 13:47:59,495 INFO experiments.run: owlv2: 2200/6618, 0.23 s/frame
+2026-12-13 13:48:03,902 INFO experiments.run: owlv2: 2250/6618, 0.22 s/frame
+2026-12-13 13:48:08,223 INFO experiments.run: owlv2: 2300/6618, 0.22 s/frame
+2026-12-13 13:48:12,593 INFO experiments.run: owlv2: 2350/6618, 0.22 s/frame
+2026-12-13 13:48:16,870 INFO experiments.run: owlv2: 2400/6618, 0.22 s/frame
+2026-12-13 13:48:21,300 INFO experiments.run: owlv2: 2450/6618, 0.21 s/frame
+2026-12-13 13:48:25,900 INFO experiments.run: owlv2: 2500/6618, 0.21 s/frame
+2026-12-13 13:48:30,290 INFO experiments.run: owlv2: 2550/6618, 0.21 s/frame
+2026-12-13 13:48:34,556 INFO experiments.run: owlv2: 2600/6618, 0.21 s/frame
+2026-12-13 13:48:38,974 INFO experiments.run: owlv2: 2650/6618, 0.20 s/frame
+2026-12-13 13:48:43,222 INFO experiments.run: owlv2: 2700/6618, 0.20 s/frame
+2026-12-13 13:48:47,578 INFO experiments.run: owlv2: 2750/6618, 0.20 s/frame
+2026-12-13 13:48:51,976 INFO experiments.run: owlv2: 2800/6618, 0.20 s/frame
+2026-12-13 13:48:56,571 INFO experiments.run: owlv2: 2850/6618, 0.20 s/frame
+2026-12-13 13:49:00,889 INFO experiments.run: owlv2: 2900/6618, 0.19 s/frame
+2026-12-13 13:49:05,299 INFO experiments.run: owlv2: 2950/6618, 0.19 s/frame
+2026-12-13 13:49:09,640 INFO experiments.run: owlv2: 3000/6618, 0.19 s/frame
+2026-12-13 13:49:13,920 INFO experiments.run: owlv2: 3050/6618, 0.19 s/frame
+2026-12-13 13:49:18,237 INFO experiments.run: owlv2: 3100/6618, 0.19 s/frame
+2026-12-13 13:49:22,516 INFO experiments.run: owlv2: 3150/6618, 0.19 s/frame
+2026-12-13 13:49:26,910 INFO experiments.run: owlv2: 3200/6618, 0.18 s/frame
+2026-12-13 13:49:31,168 INFO experiments.run: owlv2: 3250/6618, 0.18 s/frame
+2026-12-13 13:49:35,495 INFO experiments.run: owlv2: 3300/6618, 0.18 s/frame
+2026-12-13 13:49:39,794 INFO experiments.run: owlv2: 3350/6618, 0.18 s/frame
+2026-12-13 13:49:44,114 INFO experiments.run: owlv2: 3400/6618, 0.18 s/frame
+2026-12-13 13:49:48,419 INFO experiments.run: owlv2: 3450/6618, 0.18 s/frame
+2026-12-13 13:49:52,604 INFO experiments.run: owlv2: 3500/6618, 0.18 s/frame
+2026-12-13 13:49:56,730 INFO experiments.run: owlv2: 3550/6618, 0.17 s/frame
+2026-12-13 13:50:00,929 INFO experiments.run: owlv2: 3600/6618, 0.17 s/frame
+2026-12-13 13:50:05,236 INFO experiments.run: owlv2: 3650/6618, 0.17 s/frame
+2026-12-13 13:50:09,439 INFO experiments.run: owlv2: 3700/6618, 0.17 s/frame
+2026-12-13 13:50:13,713 INFO experiments.run: owlv2: 3750/6618, 0.17 s/frame
+2026-12-13 13:50:17,917 INFO experiments.run: owlv2: 3800/6618, 0.17 s/frame
+2026-12-13 13:50:22,155 INFO experiments.run: owlv2: 3850/6618, 0.17 s/frame
+2026-12-13 13:50:26,374 INFO experiments.run: owlv2: 3900/6618, 0.17 s/frame
+2026-12-13 13:50:30,601 INFO experiments.run: owlv2: 3950/6618, 0.16 s/frame
+2026-12-13 13:50:34,861 INFO experiments.run: owlv2: 4000/6618, 0.16 s/frame
+2026-12-13 13:50:39,082 INFO experiments.run: owlv2: 4050/6618, 0.16 s/frame
+2026-12-13 13:50:43,355 INFO experiments.run: owlv2: 4100/6618, 0.16 s/frame
+2026-12-13 13:50:47,680 INFO experiments.run: owlv2: 4150/6618, 0.16 s/frame
+2026-12-13 13:50:51,898 INFO experiments.run: owlv2: 4200/6618, 0.16 s/frame
+2026-12-13 13:50:56,238 INFO experiments.run: owlv2: 4250/6618, 0.16 s/frame
+2026-12-13 13:51:00,533 INFO experiments.run: owlv2: 4300/6618, 0.16 s/frame
+2026-12-13 13:51:04,816 INFO experiments.run: owlv2: 4350/6618, 0.16 s/frame
+2026-12-13 13:51:09,160 INFO experiments.run: owlv2: 4400/6618, 0.16 s/frame
+2026-12-13 13:51:13,489 INFO experiments.run: owlv2: 4450/6618, 0.16 s/frame
+2026-12-13 13:51:18,030 INFO experiments.run: owlv2: 4500/6618, 0.16 s/frame
+2026-12-13 13:51:22,418 INFO experiments.run: owlv2: 4550/6618, 0.15 s/frame
+2026-12-13 13:51:26,793 INFO experiments.run: owlv2: 4600/6618, 0.15 s/frame
+2026-12-13 13:51:31,138 INFO experiments.run: owlv2: 4650/6618, 0.15 s/frame
+2026-12-13 13:51:35,505 INFO experiments.run: owlv2: 4700/6618, 0.15 s/frame
+2026-12-13 13:51:39,902 INFO experiments.run: owlv2: 4750/6618, 0.15 s/frame
+2026-12-13 13:51:44,212 INFO experiments.run: owlv2: 4800/6618, 0.15 s/frame
+2026-12-13 13:51:48,488 INFO experiments.run: owlv2: 4850/6618, 0.15 s/frame
+2026-12-13 13:51:52,752 INFO experiments.run: owlv2: 4900/6618, 0.15 s/frame
+2026-12-13 13:51:57,019 INFO experiments.run: owlv2: 4950/6618, 0.15 s/frame
+2026-12-13 13:52:01,237 INFO experiments.run: owlv2: 5000/6618, 0.15 s/frame
+2026-12-13 13:52:05,643 INFO experiments.run: owlv2: 5050/6618, 0.15 s/frame
+2026-12-13 13:52:09,796 INFO experiments.run: owlv2: 5100/6618, 0.15 s/frame
+2026-12-13 13:52:13,859 INFO experiments.run: owlv2: 5150/6618, 0.15 s/frame
+2026-12-13 13:52:18,110 INFO experiments.run: owlv2: 5200/6618, 0.15 s/frame
+2026-12-13 13:52:22,450 INFO experiments.run: owlv2: 5250/6618, 0.15 s/frame
+2026-12-13 13:52:26,723 INFO experiments.run: owlv2: 5300/6618, 0.14 s/frame
+2026-12-13 13:52:31,050 INFO experiments.run: owlv2: 5350/6618, 0.14 s/frame
+2026-12-13 13:52:35,203 INFO experiments.run: owlv2: 5400/6618, 0.14 s/frame
+2026-12-13 13:52:39,315 INFO experiments.run: owlv2: 5450/6618, 0.14 s/frame
+2026-12-13 13:52:43,564 INFO experiments.run: owlv2: 5500/6618, 0.14 s/frame
+2026-12-13 13:52:47,766 INFO experiments.run: owlv2: 5550/6618, 0.14 s/frame
+2026-12-13 13:52:52,038 INFO experiments.run: owlv2: 5600/6618, 0.14 s/frame
+2026-12-13 13:52:56,283 INFO experiments.run: owlv2: 5650/6618, 0.14 s/frame
+2026-12-13 13:53:00,515 INFO experiments.run: owlv2: 5700/6618, 0.14 s/frame
+2026-12-13 13:53:04,866 INFO experiments.run: owlv2: 5750/6618, 0.14 s/frame
+2026-12-13 13:53:09,078 INFO experiments.run: owlv2: 5800/6618, 0.14 s/frame
+2026-12-13 13:53:13,300 INFO experiments.run: owlv2: 5850/6618, 0.14 s/frame
+2026-12-13 13:53:17,537 INFO experiments.run: owlv2: 5900/6618, 0.14 s/frame
+2026-12-13 13:53:21,764 INFO experiments.run: owlv2: 5950/6618, 0.14 s/frame
+2026-12-13 13:53:25,995 INFO experiments.run: owlv2: 6000/6618, 0.14 s/frame
+2026-12-13 13:53:30,161 INFO experiments.run: owlv2: 6050/6618, 0.14 s/frame
+2026-12-13 13:53:34,413 INFO experiments.run: owlv2: 6100/6618, 0.14 s/frame
+2026-12-13 13:53:38,609 INFO experiments.run: owlv2: 6150/6618, 0.14 s/frame
+2026-12-13 13:53:42,890 INFO experiments.run: owlv2: 6200/6618, 0.14 s/frame
+2026-12-13 13:53:47,205 INFO experiments.run: owlv2: 6250/6618, 0.14 s/frame
+2026-12-13 13:53:51,468 INFO experiments.run: owlv2: 6300/6618, 0.14 s/frame
+2026-12-13 13:53:55,710 INFO experiments.run: owlv2: 6350/6618, 0.13 s/frame
+2026-12-13 13:53:59,892 INFO experiments.run: owlv2: 6400/6618, 0.13 s/frame
+2026-12-13 13:54:04,200 INFO experiments.run: owlv2: 6450/6618, 0.13 s/frame
+2026-12-13 13:54:08,421 INFO experiments.run: owlv2: 6500/6618, 0.13 s/frame
+2026-12-13 13:54:12,619 INFO experiments.run: owlv2: 6550/6618, 0.13 s/frame
+2026-12-13 13:54:16,870 INFO experiments.run: owlv2: 6600/6618, 0.13 s/frame
+2026-12-13 13:54:18,371 INFO experiments.run: owlv2: done, 0.13 s/frame
+2026-12-13 13:54:18,372 INFO experiments.run: grounding-dino: 6618 frames to go (0 cached)
+2026-12-13 13:54:18,372 INFO quorum.worker.vram: Unloading google/owlv2-base-patch16-ensemble
+2026-12-13 13:54:18,455 INFO quorum.worker.vram: Loading IDEA-Research/grounding-dino-base on cuda
+2026-12-13 13:54:18,786 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/IDEA-Research/grounding-dino-base "HTTP/1.1 200 OK"
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/1182 [00:00<?, ?it/s]Loading weights:   3%|▎         | 41/1182 [00:00<00:05, 216.07it/s]Loading weights:   7%|▋         | 82/1182 [00:00<00:05, 210.31it/s]Loading weights:  11%|█         | 129/1182 [00:00<00:03, 269.15it/s]Loading weights:  14%|█▍        | 163/1182 [00:00<00:04, 234.67it/s]Loading weights:  18%|█▊        | 208/1182 [00:00<00:03, 285.37it/s]Loading weights:  21%|██▏       | 252/1182 [00:00<00:03, 286.56it/s]Loading weights:  26%|██▌       | 310/1182 [00:01<00:02, 356.00it/s]Loading weights:  30%|██▉       | 354/1182 [00:01<00:02, 360.93it/s]Loading weights:  33%|███▎      | 393/1182 [00:01<00:02, 290.88it/s]Loading weights:  36%|███▌      | 426/1182 [00:01<00:03, 201.62it/s]Loading weights:  48%|████▊     | 565/1182 [00:01<00:01, 401.97it/s]Loading weights:  54%|█████▍    | 639/1182 [00:01<00:01, 447.48it/s]Loading weights:  69%|██████▉   | 813/1182 [00:02<00:00, 659.84it/s]Loading weights:  79%|███████▉  | 931/1182 [00:02<00:00, 645.56it/s]Loading weights:  85%|████████▍ | 1003/1182 [00:02<00:00, 329.30it/s]Loading weights:  89%|████████▉ | 1057/1182 [00:03<00:00, 275.82it/s]Loading weights:  93%|█████████▎| 1100/1182 [00:03<00:00, 266.49it/s]Loading weights:  96%|█████████▌| 1137/1182 [00:03<00:00, 247.83it/s]Loading weights:  99%|█████████▉| 1169/1182 [00:03<00:00, 247.11it/s]Loading weights: 100%|██████████| 1182/1182 [00:03<00:00, 310.40it/s]
+2026-12-13 13:54:23,033 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/IDEA-Research/grounding-dino-base "HTTP/1.1 200 OK"
+2026-12-13 13:54:23,220 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/IDEA-Research/grounding-dino-base/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-13 13:54:23,446 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/IDEA-Research/grounding-dino-base/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-13 13:54:23,632 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/IDEA-Research/grounding-dino-base/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-13 13:54:32,699 INFO experiments.run: grounding-dino: 50/6618, 0.29 s/frame
+2026-12-13 13:54:40,826 INFO experiments.run: grounding-dino: 100/6618, 0.22 s/frame
+2026-12-13 13:54:49,170 INFO experiments.run: grounding-dino: 150/6618, 0.21 s/frame
+2026-12-13 13:54:57,122 INFO experiments.run: grounding-dino: 200/6618, 0.19 s/frame
+2026-12-13 13:55:04,924 INFO experiments.run: grounding-dino: 250/6618, 0.19 s/frame
+2026-12-13 13:55:12,571 INFO experiments.run: grounding-dino: 300/6618, 0.18 s/frame
+2026-12-13 13:55:20,401 INFO experiments.run: grounding-dino: 350/6618, 0.18 s/frame
+2026-12-13 13:55:27,933 INFO experiments.run: grounding-dino: 400/6618, 0.17 s/frame
+2026-12-13 13:55:35,542 INFO experiments.run: grounding-dino: 450/6618, 0.17 s/frame
+2026-12-13 13:55:43,237 INFO experiments.run: grounding-dino: 500/6618, 0.17 s/frame
+2026-12-13 13:55:51,308 INFO experiments.run: grounding-dino: 550/6618, 0.17 s/frame
+2026-12-13 13:55:59,572 INFO experiments.run: grounding-dino: 600/6618, 0.17 s/frame
+2026-12-13 13:56:07,729 INFO experiments.run: grounding-dino: 650/6618, 0.17 s/frame
+2026-12-13 13:56:15,646 INFO experiments.run: grounding-dino: 700/6618, 0.17 s/frame
+2026-12-13 13:56:23,604 INFO experiments.run: grounding-dino: 750/6618, 0.17 s/frame
+2026-12-13 13:56:31,930 INFO experiments.run: grounding-dino: 800/6618, 0.17 s/frame
+2026-12-13 13:56:40,218 INFO experiments.run: grounding-dino: 850/6618, 0.17 s/frame
+2026-12-13 13:56:48,391 INFO experiments.run: grounding-dino: 900/6618, 0.17 s/frame
+2026-12-13 13:56:56,479 INFO experiments.run: grounding-dino: 950/6618, 0.17 s/frame
+2026-12-13 13:57:04,660 INFO experiments.run: grounding-dino: 1000/6618, 0.17 s/frame
+2026-12-13 13:57:12,730 INFO experiments.run: grounding-dino: 1050/6618, 0.17 s/frame
+2026-12-13 13:57:20,702 INFO experiments.run: grounding-dino: 1100/6618, 0.17 s/frame
+2026-12-13 13:57:28,856 INFO experiments.run: grounding-dino: 1150/6618, 0.17 s/frame
+2026-12-13 13:57:37,014 INFO experiments.run: grounding-dino: 1200/6618, 0.17 s/frame
+2026-12-13 13:57:45,070 INFO experiments.run: grounding-dino: 1250/6618, 0.17 s/frame
+2026-12-13 13:57:52,919 INFO experiments.run: grounding-dino: 1300/6618, 0.17 s/frame
+2026-12-13 13:58:00,866 INFO experiments.run: grounding-dino: 1350/6618, 0.16 s/frame
+2026-12-13 13:58:08,889 INFO experiments.run: grounding-dino: 1400/6618, 0.16 s/frame
+2026-12-13 13:58:16,909 INFO experiments.run: grounding-dino: 1450/6618, 0.16 s/frame
+2026-12-13 13:58:26,185 INFO experiments.run: grounding-dino: 1500/6618, 0.17 s/frame
+2026-12-13 13:58:35,692 INFO experiments.run: grounding-dino: 1550/6618, 0.17 s/frame
+2026-12-13 13:58:44,363 INFO experiments.run: grounding-dino: 1600/6618, 0.17 s/frame
+2026-12-13 13:58:49,515 INFO experiments.run: grounding-dino: 1650/6618, 0.16 s/frame
+2026-12-13 13:58:54,664 INFO experiments.run: grounding-dino: 1700/6618, 0.16 s/frame
+2026-12-13 13:58:59,776 INFO experiments.run: grounding-dino: 1750/6618, 0.16 s/frame
+2026-12-13 13:59:05,004 INFO experiments.run: grounding-dino: 1800/6618, 0.16 s/frame
+2026-12-13 13:59:10,155 INFO experiments.run: grounding-dino: 1850/6618, 0.16 s/frame
+2026-12-13 13:59:15,301 INFO experiments.run: grounding-dino: 1900/6618, 0.16 s/frame
+2026-12-13 13:59:20,399 INFO experiments.run: grounding-dino: 1950/6618, 0.15 s/frame
+2026-12-13 13:59:25,596 INFO experiments.run: grounding-dino: 2000/6618, 0.15 s/frame
+2026-12-13 13:59:30,833 INFO experiments.run: grounding-dino: 2050/6618, 0.15 s/frame
+2026-12-13 13:59:36,096 INFO experiments.run: grounding-dino: 2100/6618, 0.15 s/frame
+2026-12-13 13:59:41,212 INFO experiments.run: grounding-dino: 2150/6618, 0.15 s/frame
+2026-12-13 13:59:46,416 INFO experiments.run: grounding-dino: 2200/6618, 0.15 s/frame
+2026-12-13 13:59:51,580 INFO experiments.run: grounding-dino: 2250/6618, 0.15 s/frame
+2026-12-13 13:59:56,807 INFO experiments.run: grounding-dino: 2300/6618, 0.15 s/frame
+2026-12-13 14:00:02,082 INFO experiments.run: grounding-dino: 2350/6618, 0.15 s/frame
+2026-12-13 14:00:07,342 INFO experiments.run: grounding-dino: 2400/6618, 0.15 s/frame
+2026-12-13 14:00:12,531 INFO experiments.run: grounding-dino: 2450/6618, 0.14 s/frame
+2026-12-13 14:00:17,744 INFO experiments.run: grounding-dino: 2500/6618, 0.14 s/frame
+2026-12-13 14:00:22,943 INFO experiments.run: grounding-dino: 2550/6618, 0.14 s/frame
+2026-12-13 14:00:28,195 INFO experiments.run: grounding-dino: 2600/6618, 0.14 s/frame
+2026-12-13 14:00:33,439 INFO experiments.run: grounding-dino: 2650/6618, 0.14 s/frame
+2026-12-13 14:00:38,628 INFO experiments.run: grounding-dino: 2700/6618, 0.14 s/frame
+2026-12-13 14:00:43,786 INFO experiments.run: grounding-dino: 2750/6618, 0.14 s/frame
+2026-12-13 14:00:49,014 INFO experiments.run: grounding-dino: 2800/6618, 0.14 s/frame
+2026-12-13 14:00:54,271 INFO experiments.run: grounding-dino: 2850/6618, 0.14 s/frame
+2026-12-13 14:00:59,514 INFO experiments.run: grounding-dino: 2900/6618, 0.14 s/frame
+2026-12-13 14:01:04,753 INFO experiments.run: grounding-dino: 2950/6618, 0.14 s/frame
+2026-12-13 14:01:09,942 INFO experiments.run: grounding-dino: 3000/6618, 0.14 s/frame
+2026-12-13 14:01:15,060 INFO experiments.run: grounding-dino: 3050/6618, 0.14 s/frame
+2026-12-13 14:01:20,181 INFO experiments.run: grounding-dino: 3100/6618, 0.14 s/frame
+2026-12-13 14:01:25,275 INFO experiments.run: grounding-dino: 3150/6618, 0.14 s/frame
+2026-12-13 14:01:30,416 INFO experiments.run: grounding-dino: 3200/6618, 0.14 s/frame
+2026-12-13 14:01:35,634 INFO experiments.run: grounding-dino: 3250/6618, 0.13 s/frame
+2026-12-13 14:01:40,815 INFO experiments.run: grounding-dino: 3300/6618, 0.13 s/frame
+2026-12-13 14:01:45,934 INFO experiments.run: grounding-dino: 3350/6618, 0.13 s/frame
+2026-12-13 14:01:51,022 INFO experiments.run: grounding-dino: 3400/6618, 0.13 s/frame
+2026-12-13 14:01:56,110 INFO experiments.run: grounding-dino: 3450/6618, 0.13 s/frame
+2026-12-13 14:02:01,226 INFO experiments.run: grounding-dino: 3500/6618, 0.13 s/frame
+2026-12-13 14:02:06,393 INFO experiments.run: grounding-dino: 3550/6618, 0.13 s/frame
+2026-12-13 14:02:11,564 INFO experiments.run: grounding-dino: 3600/6618, 0.13 s/frame
+2026-12-13 14:02:16,693 INFO experiments.run: grounding-dino: 3650/6618, 0.13 s/frame
+2026-12-13 14:02:21,849 INFO experiments.run: grounding-dino: 3700/6618, 0.13 s/frame
+2026-12-13 14:02:27,042 INFO experiments.run: grounding-dino: 3750/6618, 0.13 s/frame
+2026-12-13 14:02:32,251 INFO experiments.run: grounding-dino: 3800/6618, 0.13 s/frame
+2026-12-13 14:02:37,403 INFO experiments.run: grounding-dino: 3850/6618, 0.13 s/frame
+2026-12-13 14:02:42,607 INFO experiments.run: grounding-dino: 3900/6618, 0.13 s/frame
+2026-12-13 14:02:47,853 INFO experiments.run: grounding-dino: 3950/6618, 0.13 s/frame
+2026-12-13 14:02:53,130 INFO experiments.run: grounding-dino: 4000/6618, 0.13 s/frame
+2026-12-13 14:02:58,265 INFO experiments.run: grounding-dino: 4050/6618, 0.13 s/frame
+2026-12-13 14:03:03,476 INFO experiments.run: grounding-dino: 4100/6618, 0.13 s/frame
+2026-12-13 14:03:08,590 INFO experiments.run: grounding-dino: 4150/6618, 0.13 s/frame
+2026-12-13 14:03:13,747 INFO experiments.run: grounding-dino: 4200/6618, 0.13 s/frame
+2026-12-13 14:03:18,872 INFO experiments.run: grounding-dino: 4250/6618, 0.13 s/frame
+2026-12-13 14:03:23,982 INFO experiments.run: grounding-dino: 4300/6618, 0.13 s/frame
+2026-12-13 14:03:29,063 INFO experiments.run: grounding-dino: 4350/6618, 0.13 s/frame
+2026-12-13 14:03:34,300 INFO experiments.run: grounding-dino: 4400/6618, 0.13 s/frame
+2026-12-13 14:03:39,483 INFO experiments.run: grounding-dino: 4450/6618, 0.13 s/frame
+2026-12-13 14:03:44,667 INFO experiments.run: grounding-dino: 4500/6618, 0.13 s/frame
+2026-12-13 14:03:49,753 INFO experiments.run: grounding-dino: 4550/6618, 0.13 s/frame
+2026-12-13 14:03:54,975 INFO experiments.run: grounding-dino: 4600/6618, 0.13 s/frame
+2026-12-13 14:04:00,102 INFO experiments.run: grounding-dino: 4650/6618, 0.13 s/frame
+2026-12-13 14:04:05,288 INFO experiments.run: grounding-dino: 4700/6618, 0.12 s/frame
+2026-12-13 14:04:10,410 INFO experiments.run: grounding-dino: 4750/6618, 0.12 s/frame
+2026-12-13 14:04:15,520 INFO experiments.run: grounding-dino: 4800/6618, 0.12 s/frame
+2026-12-13 14:04:20,655 INFO experiments.run: grounding-dino: 4850/6618, 0.12 s/frame
+2026-12-13 14:04:25,799 INFO experiments.run: grounding-dino: 4900/6618, 0.12 s/frame
+2026-12-13 14:04:30,853 INFO experiments.run: grounding-dino: 4950/6618, 0.12 s/frame
+2026-12-13 14:04:36,077 INFO experiments.run: grounding-dino: 5000/6618, 0.12 s/frame
+2026-12-13 14:04:41,194 INFO experiments.run: grounding-dino: 5050/6618, 0.12 s/frame
+2026-12-13 14:04:46,268 INFO experiments.run: grounding-dino: 5100/6618, 0.12 s/frame
+2026-12-13 14:04:51,319 INFO experiments.run: grounding-dino: 5150/6618, 0.12 s/frame
+2026-12-13 14:04:56,431 INFO experiments.run: grounding-dino: 5200/6618, 0.12 s/frame
+2026-12-13 14:05:01,549 INFO experiments.run: grounding-dino: 5250/6618, 0.12 s/frame
+2026-12-13 14:05:06,689 INFO experiments.run: grounding-dino: 5300/6618, 0.12 s/frame
+2026-12-13 14:05:11,863 INFO experiments.run: grounding-dino: 5350/6618, 0.12 s/frame
+2026-12-13 14:05:16,893 INFO experiments.run: grounding-dino: 5400/6618, 0.12 s/frame
+2026-12-13 14:05:21,881 INFO experiments.run: grounding-dino: 5450/6618, 0.12 s/frame
+2026-12-13 14:05:26,997 INFO experiments.run: grounding-dino: 5500/6618, 0.12 s/frame
+2026-12-13 14:05:32,187 INFO experiments.run: grounding-dino: 5550/6618, 0.12 s/frame
+2026-12-13 14:05:37,402 INFO experiments.run: grounding-dino: 5600/6618, 0.12 s/frame
+2026-12-13 14:05:42,545 INFO experiments.run: grounding-dino: 5650/6618, 0.12 s/frame
+2026-12-13 14:05:47,698 INFO experiments.run: grounding-dino: 5700/6618, 0.12 s/frame
+2026-12-13 14:05:52,893 INFO experiments.run: grounding-dino: 5750/6618, 0.12 s/frame
+2026-12-13 14:05:58,042 INFO experiments.run: grounding-dino: 5800/6618, 0.12 s/frame
+2026-12-13 14:06:03,270 INFO experiments.run: grounding-dino: 5850/6618, 0.12 s/frame
+2026-12-13 14:06:08,431 INFO experiments.run: grounding-dino: 5900/6618, 0.12 s/frame
+2026-12-13 14:06:13,612 INFO experiments.run: grounding-dino: 5950/6618, 0.12 s/frame
+2026-12-13 14:06:18,814 INFO experiments.run: grounding-dino: 6000/6618, 0.12 s/frame
+2026-12-13 14:06:24,057 INFO experiments.run: grounding-dino: 6050/6618, 0.12 s/frame
+2026-12-13 14:06:29,249 INFO experiments.run: grounding-dino: 6100/6618, 0.12 s/frame
+2026-12-13 14:06:34,434 INFO experiments.run: grounding-dino: 6150/6618, 0.12 s/frame
+2026-12-13 14:06:39,685 INFO experiments.run: grounding-dino: 6200/6618, 0.12 s/frame
+2026-12-13 14:06:44,965 INFO experiments.run: grounding-dino: 6250/6618, 0.12 s/frame
+2026-12-13 14:06:50,257 INFO experiments.run: grounding-dino: 6300/6618, 0.12 s/frame
+2026-12-13 14:06:55,491 INFO experiments.run: grounding-dino: 6350/6618, 0.12 s/frame
+2026-12-13 14:07:00,742 INFO experiments.run: grounding-dino: 6400/6618, 0.12 s/frame
+2026-12-13 14:07:06,063 INFO experiments.run: grounding-dino: 6450/6618, 0.12 s/frame
+2026-12-13 14:07:11,374 INFO experiments.run: grounding-dino: 6500/6618, 0.12 s/frame
+2026-12-13 14:07:16,578 INFO experiments.run: grounding-dino: 6550/6618, 0.12 s/frame
+2026-12-13 14:07:21,805 INFO experiments.run: grounding-dino: 6600/6618, 0.12 s/frame
+2026-12-13 14:07:23,678 INFO experiments.run: grounding-dino: done, 0.12 s/frame
+2026-12-13 14:07:23,678 INFO experiments.run: omdet-turbo: 6618 frames to go (0 cached)
+2026-12-13 14:07:23,678 INFO quorum.worker.vram: Unloading IDEA-Research/grounding-dino-base
+2026-12-13 14:07:23,766 INFO quorum.worker.vram: Loading omlab/omdet-turbo-swin-tiny-hf on cuda
+2026-12-13 14:07:24,194 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/omlab/omdet-turbo-swin-tiny-hf/revision/main "HTTP/1.1 200 OK"
+2026-12-13 14:07:24,397 INFO httpx2: HTTP Request: HEAD https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf/resolve/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/config.json "HTTP/1.1 307 Temporary Redirect"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-13 14:07:24,397 WARNING huggingface_hub.utils._http: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-13 14:07:24,545 INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/omlab/omdet-turbo-swin-tiny-hf/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/config.json?%2Fomlab%2Fomdet-turbo-swin-tiny-hf%2Fresolve%2F0baefcd002897ce30b1f5e840591fe0e7b99d3fb%2Fconfig.json=&etag=%2243673d91e893700384ce94158a81bab5f1ffc5fc%22 "HTTP/1.1 200 OK"
+2026-12-13 14:07:24,754 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/swin_tiny_patch4_window7_224 "HTTP/1.1 401 Unauthorized"
+2026-12-13 14:07:24,973 INFO httpx2: HTTP Request: HEAD https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf/resolve/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/model.safetensors "HTTP/1.1 302 Found"
+Loading weights:   0%|          | 0/868 [00:00<?, ?it/s]Loading weights:   8%|▊         | 69/868 [00:00<00:01, 689.17it/s]Loading weights:  24%|██▍       | 209/868 [00:00<00:00, 949.83it/s]Loading weights:  40%|████      | 349/868 [00:00<00:00, 1093.35it/s]Loading weights:  58%|█████▊    | 507/868 [00:00<00:00, 1258.77it/s]Loading weights:  73%|███████▎  | 634/868 [00:00<00:00, 508.41it/s] Loading weights:  83%|████████▎ | 724/868 [00:01<00:00, 558.90it/s]Loading weights:  95%|█████████▍| 824/868 [00:01<00:00, 640.36it/s]Loading weights: 100%|██████████| 868/868 [00:01<00:00, 657.74it/s]
+2026-12-13 14:07:26,803 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/omlab/omdet-turbo-swin-tiny-hf "HTTP/1.1 200 OK"
+2026-12-13 14:07:27,005 INFO httpx2: HTTP Request: HEAD https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf/resolve/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/processor_config.json "HTTP/1.1 404 Not Found"
+2026-12-13 14:07:27,207 INFO httpx2: HTTP Request: HEAD https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf/resolve/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-12-13 14:07:27,311 INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/omlab/omdet-turbo-swin-tiny-hf/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/preprocessor_config.json?%2Fomlab%2Fomdet-turbo-swin-tiny-hf%2Fresolve%2F0baefcd002897ce30b1f5e840591fe0e7b99d3fb%2Fpreprocessor_config.json=&etag=%22706bb3144c3f22b829739306ab98b3fe207b8ad8%22 "HTTP/1.1 200 OK"
+2026-12-13 14:07:27,521 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/omlab/omdet-turbo-swin-tiny-hf/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-13 14:07:27,725 INFO httpx2: HTTP Request: HEAD https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf/resolve/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/chat_template.json "HTTP/1.1 404 Not Found"
+2026-12-13 14:07:27,926 INFO httpx2: HTTP Request: HEAD https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf/resolve/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/chat_template.jinja "HTTP/1.1 404 Not Found"
+2026-12-13 14:07:28,126 INFO httpx2: HTTP Request: HEAD https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf/resolve/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/audio_tokenizer_config.json "HTTP/1.1 404 Not Found"
+2026-12-13 14:07:28,336 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/swin_tiny_patch4_window7_224 "HTTP/1.1 401 Unauthorized"
+2026-12-13 14:07:28,540 INFO httpx2: HTTP Request: HEAD https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf/resolve/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-12-13 14:07:28,643 INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/omlab/omdet-turbo-swin-tiny-hf/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/tokenizer_config.json?%2Fomlab%2Fomdet-turbo-swin-tiny-hf%2Fresolve%2F0baefcd002897ce30b1f5e840591fe0e7b99d3fb%2Ftokenizer_config.json=&etag=%22e8b93e105b61a186437b619fb2850d62916984a5%22 "HTTP/1.1 200 OK"
+2026-12-13 14:07:28,847 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/omlab/omdet-turbo-swin-tiny-hf/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-13 14:07:29,060 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/omlab/omdet-turbo-swin-tiny-hf/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-13 14:07:29,261 INFO httpx2: HTTP Request: HEAD https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf/resolve/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/vocab.json "HTTP/1.1 307 Temporary Redirect"
+2026-12-13 14:07:29,365 INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/omlab/omdet-turbo-swin-tiny-hf/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/vocab.json?%2Fomlab%2Fomdet-turbo-swin-tiny-hf%2Fresolve%2F0baefcd002897ce30b1f5e840591fe0e7b99d3fb%2Fvocab.json=&etag=%22469be27c5c010538f845f518c4f5e8574c78f7c8%22 "HTTP/1.1 200 OK"
+2026-12-13 14:07:29,567 INFO httpx2: HTTP Request: HEAD https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf/resolve/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/merges.txt "HTTP/1.1 307 Temporary Redirect"
+2026-12-13 14:07:29,769 INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/omlab/omdet-turbo-swin-tiny-hf/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/merges.txt?%2Fomlab%2Fomdet-turbo-swin-tiny-hf%2Fresolve%2F0baefcd002897ce30b1f5e840591fe0e7b99d3fb%2Fmerges.txt=&etag=%2276e821f1b6f0a9709293c3b6b51ed90980b3166b%22 "HTTP/1.1 200 OK"
+2026-12-13 14:07:30,003 INFO httpx2: HTTP Request: HEAD https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf/resolve/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/tokenizer.json "HTTP/1.1 404 Not Found"
+2026-12-13 14:07:30,206 INFO httpx2: HTTP Request: HEAD https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf/resolve/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/added_tokens.json "HTTP/1.1 404 Not Found"
+2026-12-13 14:07:30,407 INFO httpx2: HTTP Request: HEAD https://huggingface.co/omlab/omdet-turbo-swin-tiny-hf/resolve/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/special_tokens_map.json "HTTP/1.1 307 Temporary Redirect"
+2026-12-13 14:07:30,511 INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/omlab/omdet-turbo-swin-tiny-hf/0baefcd002897ce30b1f5e840591fe0e7b99d3fb/special_tokens_map.json?%2Fomlab%2Fomdet-turbo-swin-tiny-hf%2Fresolve%2F0baefcd002897ce30b1f5e840591fe0e7b99d3fb%2Fspecial_tokens_map.json=&etag=%22cf0682d6de72c1547f41b4f6d7c59f62deffef94%22 "HTTP/1.1 200 OK"
+2026-12-13 14:07:36,545 INFO experiments.run: omdet-turbo: 50/6618, 0.26 s/frame
+2026-12-13 14:07:41,886 INFO experiments.run: omdet-turbo: 100/6618, 0.18 s/frame
+2026-12-13 14:07:47,314 INFO experiments.run: omdet-turbo: 150/6618, 0.16 s/frame
+2026-12-13 14:07:52,532 INFO experiments.run: omdet-turbo: 200/6618, 0.14 s/frame
+2026-12-13 14:07:57,301 INFO experiments.run: omdet-turbo: 250/6618, 0.13 s/frame
+2026-12-13 14:08:02,127 INFO experiments.run: omdet-turbo: 300/6618, 0.13 s/frame
+2026-12-13 14:08:06,865 INFO experiments.run: omdet-turbo: 350/6618, 0.12 s/frame
+2026-12-13 14:08:11,716 INFO experiments.run: omdet-turbo: 400/6618, 0.12 s/frame
+2026-12-13 14:08:16,488 INFO experiments.run: omdet-turbo: 450/6618, 0.12 s/frame
+2026-12-13 14:08:21,367 INFO experiments.run: omdet-turbo: 500/6618, 0.12 s/frame
+2026-12-13 14:08:26,630 INFO experiments.run: omdet-turbo: 550/6618, 0.11 s/frame
+2026-12-13 14:08:32,126 INFO experiments.run: omdet-turbo: 600/6618, 0.11 s/frame
+2026-12-13 14:08:37,607 INFO experiments.run: omdet-turbo: 650/6618, 0.11 s/frame
+2026-12-13 14:08:43,425 INFO experiments.run: omdet-turbo: 700/6618, 0.11 s/frame
+2026-12-13 14:08:49,251 INFO experiments.run: omdet-turbo: 750/6618, 0.11 s/frame
+2026-12-13 14:08:55,412 INFO experiments.run: omdet-turbo: 800/6618, 0.11 s/frame
+2026-12-13 14:09:00,996 INFO experiments.run: omdet-turbo: 850/6618, 0.11 s/frame
+2026-12-13 14:09:06,749 INFO experiments.run: omdet-turbo: 900/6618, 0.11 s/frame
+2026-12-13 14:09:12,235 INFO experiments.run: omdet-turbo: 950/6618, 0.11 s/frame
+2026-12-13 14:09:17,496 INFO experiments.run: omdet-turbo: 1000/6618, 0.11 s/frame
+2026-12-13 14:09:23,231 INFO experiments.run: omdet-turbo: 1050/6618, 0.11 s/frame
+2026-12-13 14:09:28,566 INFO experiments.run: omdet-turbo: 1100/6618, 0.11 s/frame
+2026-12-13 14:09:33,998 INFO experiments.run: omdet-turbo: 1150/6618, 0.11 s/frame
+2026-12-13 14:09:39,303 INFO experiments.run: omdet-turbo: 1200/6618, 0.11 s/frame
+2026-12-13 14:09:44,838 INFO experiments.run: omdet-turbo: 1250/6618, 0.11 s/frame
+2026-12-13 14:09:50,110 INFO experiments.run: omdet-turbo: 1300/6618, 0.11 s/frame
+2026-12-13 14:09:55,493 INFO experiments.run: omdet-turbo: 1350/6618, 0.11 s/frame
+2026-12-13 14:10:00,768 INFO experiments.run: omdet-turbo: 1400/6618, 0.11 s/frame
+2026-12-13 14:10:06,334 INFO experiments.run: omdet-turbo: 1450/6618, 0.11 s/frame
+2026-12-13 14:10:12,297 INFO experiments.run: omdet-turbo: 1500/6618, 0.11 s/frame
+2026-12-13 14:10:18,402 INFO experiments.run: omdet-turbo: 1550/6618, 0.11 s/frame
+2026-12-13 14:10:24,614 INFO experiments.run: omdet-turbo: 1600/6618, 0.11 s/frame
+2026-12-13 14:10:26,968 INFO experiments.run: omdet-turbo: 1650/6618, 0.11 s/frame
+2026-12-13 14:10:29,259 INFO experiments.run: omdet-turbo: 1700/6618, 0.11 s/frame
+2026-12-13 14:10:31,524 INFO experiments.run: omdet-turbo: 1750/6618, 0.11 s/frame
+2026-12-13 14:10:33,810 INFO experiments.run: omdet-turbo: 1800/6618, 0.11 s/frame
+2026-12-13 14:10:36,116 INFO experiments.run: omdet-turbo: 1850/6618, 0.10 s/frame
+2026-12-13 14:10:38,376 INFO experiments.run: omdet-turbo: 1900/6618, 0.10 s/frame
+2026-12-13 14:10:40,641 INFO experiments.run: omdet-turbo: 1950/6618, 0.10 s/frame
+2026-12-13 14:10:43,087 INFO experiments.run: omdet-turbo: 2000/6618, 0.10 s/frame
+2026-12-13 14:10:45,333 INFO experiments.run: omdet-turbo: 2050/6618, 0.10 s/frame
+2026-12-13 14:10:47,593 INFO experiments.run: omdet-turbo: 2100/6618, 0.10 s/frame
+2026-12-13 14:10:49,732 INFO experiments.run: omdet-turbo: 2150/6618, 0.10 s/frame
+2026-12-13 14:10:51,945 INFO experiments.run: omdet-turbo: 2200/6618, 0.09 s/frame
+2026-12-13 14:10:54,346 INFO experiments.run: omdet-turbo: 2250/6618, 0.09 s/frame
+2026-12-13 14:10:56,637 INFO experiments.run: omdet-turbo: 2300/6618, 0.09 s/frame
+2026-12-13 14:10:58,912 INFO experiments.run: omdet-turbo: 2350/6618, 0.09 s/frame
+2026-12-13 14:11:01,110 INFO experiments.run: omdet-turbo: 2400/6618, 0.09 s/frame
+2026-12-13 14:11:03,479 INFO experiments.run: omdet-turbo: 2450/6618, 0.09 s/frame
+2026-12-13 14:11:05,820 INFO experiments.run: omdet-turbo: 2500/6618, 0.09 s/frame
+2026-12-13 14:11:08,071 INFO experiments.run: omdet-turbo: 2550/6618, 0.09 s/frame
+2026-12-13 14:11:10,445 INFO experiments.run: omdet-turbo: 2600/6618, 0.09 s/frame
+2026-12-13 14:11:12,770 INFO experiments.run: omdet-turbo: 2650/6618, 0.09 s/frame
+2026-12-13 14:11:15,076 INFO experiments.run: omdet-turbo: 2700/6618, 0.09 s/frame
+2026-12-13 14:11:17,433 INFO experiments.run: omdet-turbo: 2750/6618, 0.09 s/frame
+2026-12-13 14:11:19,777 INFO experiments.run: omdet-turbo: 2800/6618, 0.08 s/frame
+2026-12-13 14:11:22,014 INFO experiments.run: omdet-turbo: 2850/6618, 0.08 s/frame
+2026-12-13 14:11:24,335 INFO experiments.run: omdet-turbo: 2900/6618, 0.08 s/frame
+2026-12-13 14:11:26,663 INFO experiments.run: omdet-turbo: 2950/6618, 0.08 s/frame
+2026-12-13 14:11:28,943 INFO experiments.run: omdet-turbo: 3000/6618, 0.08 s/frame
+2026-12-13 14:11:31,221 INFO experiments.run: omdet-turbo: 3050/6618, 0.08 s/frame
+2026-12-13 14:11:33,552 INFO experiments.run: omdet-turbo: 3100/6618, 0.08 s/frame
+2026-12-13 14:11:35,893 INFO experiments.run: omdet-turbo: 3150/6618, 0.08 s/frame
+2026-12-13 14:11:38,241 INFO experiments.run: omdet-turbo: 3200/6618, 0.08 s/frame
+2026-12-13 14:11:40,502 INFO experiments.run: omdet-turbo: 3250/6618, 0.08 s/frame
+2026-12-13 14:11:42,869 INFO experiments.run: omdet-turbo: 3300/6618, 0.08 s/frame
+2026-12-13 14:11:45,358 INFO experiments.run: omdet-turbo: 3350/6618, 0.08 s/frame
+2026-12-13 14:11:47,706 INFO experiments.run: omdet-turbo: 3400/6618, 0.08 s/frame
+2026-12-13 14:11:50,017 INFO experiments.run: omdet-turbo: 3450/6618, 0.08 s/frame
+2026-12-13 14:11:52,282 INFO experiments.run: omdet-turbo: 3500/6618, 0.08 s/frame
+2026-12-13 14:11:54,546 INFO experiments.run: omdet-turbo: 3550/6618, 0.08 s/frame
+2026-12-13 14:11:56,874 INFO experiments.run: omdet-turbo: 3600/6618, 0.08 s/frame
+2026-12-13 14:11:59,358 INFO experiments.run: omdet-turbo: 3650/6618, 0.08 s/frame
+2026-12-13 14:12:01,713 INFO experiments.run: omdet-turbo: 3700/6618, 0.08 s/frame
+2026-12-13 14:12:04,007 INFO experiments.run: omdet-turbo: 3750/6618, 0.07 s/frame
+2026-12-13 14:12:06,379 INFO experiments.run: omdet-turbo: 3800/6618, 0.07 s/frame
+2026-12-13 14:12:08,696 INFO experiments.run: omdet-turbo: 3850/6618, 0.07 s/frame
+2026-12-13 14:12:11,066 INFO experiments.run: omdet-turbo: 3900/6618, 0.07 s/frame
+2026-12-13 14:12:13,360 INFO experiments.run: omdet-turbo: 3950/6618, 0.07 s/frame
+2026-12-13 14:12:15,729 INFO experiments.run: omdet-turbo: 4000/6618, 0.07 s/frame
+2026-12-13 14:12:18,014 INFO experiments.run: omdet-turbo: 4050/6618, 0.07 s/frame
+2026-12-13 14:12:20,361 INFO experiments.run: omdet-turbo: 4100/6618, 0.07 s/frame
+2026-12-13 14:12:22,648 INFO experiments.run: omdet-turbo: 4150/6618, 0.07 s/frame
+2026-12-13 14:12:24,980 INFO experiments.run: omdet-turbo: 4200/6618, 0.07 s/frame
+2026-12-13 14:12:27,435 INFO experiments.run: omdet-turbo: 4250/6618, 0.07 s/frame
+2026-12-13 14:12:29,996 INFO experiments.run: omdet-turbo: 4300/6618, 0.07 s/frame
+2026-12-13 14:12:32,311 INFO experiments.run: omdet-turbo: 4350/6618, 0.07 s/frame
+2026-12-13 14:12:34,693 INFO experiments.run: omdet-turbo: 4400/6618, 0.07 s/frame
+2026-12-13 14:12:37,081 INFO experiments.run: omdet-turbo: 4450/6618, 0.07 s/frame
+2026-12-13 14:12:39,449 INFO experiments.run: omdet-turbo: 4500/6618, 0.07 s/frame
+2026-12-13 14:12:41,764 INFO experiments.run: omdet-turbo: 4550/6618, 0.07 s/frame
+2026-12-13 14:12:44,144 INFO experiments.run: omdet-turbo: 4600/6618, 0.07 s/frame
+2026-12-13 14:12:46,424 INFO experiments.run: omdet-turbo: 4650/6618, 0.07 s/frame
+2026-12-13 14:12:48,738 INFO experiments.run: omdet-turbo: 4700/6618, 0.07 s/frame
+2026-12-13 14:12:51,090 INFO experiments.run: omdet-turbo: 4750/6618, 0.07 s/frame
+2026-12-13 14:12:53,367 INFO experiments.run: omdet-turbo: 4800/6618, 0.07 s/frame
+2026-12-13 14:12:55,704 INFO experiments.run: omdet-turbo: 4850/6618, 0.07 s/frame
+2026-12-13 14:12:57,937 INFO experiments.run: omdet-turbo: 4900/6618, 0.07 s/frame
+2026-12-13 14:13:00,123 INFO experiments.run: omdet-turbo: 4950/6618, 0.07 s/frame
+2026-12-13 14:13:02,350 INFO experiments.run: omdet-turbo: 5000/6618, 0.07 s/frame
+2026-12-13 14:13:04,637 INFO experiments.run: omdet-turbo: 5050/6618, 0.07 s/frame
+2026-12-13 14:13:06,895 INFO experiments.run: omdet-turbo: 5100/6618, 0.07 s/frame
+2026-12-13 14:13:09,104 INFO experiments.run: omdet-turbo: 5150/6618, 0.07 s/frame
+2026-12-13 14:13:11,304 INFO experiments.run: omdet-turbo: 5200/6618, 0.07 s/frame
+2026-12-13 14:13:13,464 INFO experiments.run: omdet-turbo: 5250/6618, 0.07 s/frame
+2026-12-13 14:13:15,756 INFO experiments.run: omdet-turbo: 5300/6618, 0.07 s/frame
+2026-12-13 14:13:17,990 INFO experiments.run: omdet-turbo: 5350/6618, 0.07 s/frame
+2026-12-13 14:13:20,240 INFO experiments.run: omdet-turbo: 5400/6618, 0.07 s/frame
+2026-12-13 14:13:22,356 INFO experiments.run: omdet-turbo: 5450/6618, 0.07 s/frame
+2026-12-13 14:13:24,657 INFO experiments.run: omdet-turbo: 5500/6618, 0.07 s/frame
+2026-12-13 14:13:26,914 INFO experiments.run: omdet-turbo: 5550/6618, 0.07 s/frame
+2026-12-13 14:13:29,205 INFO experiments.run: omdet-turbo: 5600/6618, 0.07 s/frame
+2026-12-13 14:13:31,499 INFO experiments.run: omdet-turbo: 5650/6618, 0.07 s/frame
+2026-12-13 14:13:33,834 INFO experiments.run: omdet-turbo: 5700/6618, 0.06 s/frame
+2026-12-13 14:13:36,158 INFO experiments.run: omdet-turbo: 5750/6618, 0.06 s/frame
+2026-12-13 14:13:38,400 INFO experiments.run: omdet-turbo: 5800/6618, 0.06 s/frame
+2026-12-13 14:13:40,630 INFO experiments.run: omdet-turbo: 5850/6618, 0.06 s/frame
+2026-12-13 14:13:42,981 INFO experiments.run: omdet-turbo: 5900/6618, 0.06 s/frame
+2026-12-13 14:13:45,216 INFO experiments.run: omdet-turbo: 5950/6618, 0.06 s/frame
+2026-12-13 14:13:47,495 INFO experiments.run: omdet-turbo: 6000/6618, 0.06 s/frame
+2026-12-13 14:13:49,663 INFO experiments.run: omdet-turbo: 6050/6618, 0.06 s/frame
+2026-12-13 14:13:51,988 INFO experiments.run: omdet-turbo: 6100/6618, 0.06 s/frame
+2026-12-13 14:13:54,161 INFO experiments.run: omdet-turbo: 6150/6618, 0.06 s/frame
+2026-12-13 14:13:56,391 INFO experiments.run: omdet-turbo: 6200/6618, 0.06 s/frame
+2026-12-13 14:13:58,675 INFO experiments.run: omdet-turbo: 6250/6618, 0.06 s/frame
+2026-12-13 14:14:00,859 INFO experiments.run: omdet-turbo: 6300/6618, 0.06 s/frame
+2026-12-13 14:14:03,109 INFO experiments.run: omdet-turbo: 6350/6618, 0.06 s/frame
+2026-12-13 14:14:05,234 INFO experiments.run: omdet-turbo: 6400/6618, 0.06 s/frame
+2026-12-13 14:14:07,360 INFO experiments.run: omdet-turbo: 6450/6618, 0.06 s/frame
+2026-12-13 14:14:09,614 INFO experiments.run: omdet-turbo: 6500/6618, 0.06 s/frame
+2026-12-13 14:14:11,907 INFO experiments.run: omdet-turbo: 6550/6618, 0.06 s/frame
+2026-12-13 14:14:14,143 INFO experiments.run: omdet-turbo: 6600/6618, 0.06 s/frame
+2026-12-13 14:14:14,897 INFO experiments.run: omdet-turbo: done, 0.06 s/frame
