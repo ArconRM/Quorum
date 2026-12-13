@@ -1,0 +1,238 @@
+ Image quorum/worker-gpu:latest Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 550B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile.gpu
+#2 transferring dockerfile: 1.93kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/pytorch/pytorch:2.7.1-cuda12.6-cudnn9-runtime
+#3 DONE 1.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 195B done
+#4 DONE 0.0s
+
+#5 [ 1/12] FROM docker.io/pytorch/pytorch:2.7.1-cuda12.6-cudnn9-runtime@sha256:2b59b1b91885677814f78be1f8df48a25d5dc952eb6580eaecfefca510f9afd3
+#5 resolve docker.io/pytorch/pytorch:2.7.1-cuda12.6-cudnn9-runtime@sha256:2b59b1b91885677814f78be1f8df48a25d5dc952eb6580eaecfefca510f9afd3 0.1s done
+#5 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 4.57kB done
+#6 DONE 0.0s
+
+#7 [10/12] COPY src/Shared/Quorum.Application/Protos/worker.proto ./protos/worker.proto
+#7 CACHED
+
+#8 [ 8/12] COPY src/Worker/experiments ./experiments
+#8 CACHED
+
+#9 [ 7/12] COPY src/Worker/quorum_worker ./quorum_worker
+#9 CACHED
+
+#10 [ 5/12] RUN pip install --no-cache-dir -r requirements-gpu.txt
+#10 CACHED
+
+#11 [11/12] RUN python -m grpc_tools.protoc -I protos --python_out=quorum_worker --grpc_python_out=quorum_worker protos/worker.proto  && sed -i 's/^import worker_pb2/from . import worker_pb2/' quorum_worker/worker_pb2_grpc.py
+#11 CACHED
+
+#12 [ 2/12] WORKDIR /app
+#12 CACHED
+
+#13 [ 9/12] COPY src/Worker/tests ./tests
+#13 CACHED
+
+#14 [ 4/12] COPY src/Worker/requirements.txt src/Worker/requirements-gpu.txt ./
+#14 CACHED
+
+#15 [ 3/12] RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 git && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [ 6/12] RUN pip install --no-cache-dir "git+https://github.com/ultralytics/CLIP.git"
+#16 CACHED
+
+#17 [12/12] WORKDIR /cache/ultralytics/weights
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:f086e21895c261df6046f3349e7e870ac53fc732b339b69dfbd5c0bd1b693c2d 0.0s done
+#18 exporting config sha256:254f1c52fbb6917692791e7711f435c6651942406434c7a3910042ed2f05a342
+#18 exporting config sha256:254f1c52fbb6917692791e7711f435c6651942406434c7a3910042ed2f05a342 done
+#18 exporting attestation manifest sha256:62ea131cc312fc2c230a6a6fd300af1a0054a6395234ccaeaddd324599160658 done
+#18 exporting manifest list sha256:5d554da3e5c9502d9947fd808ffe9a5b56d20c0dde15369036a6c9e376608f90 0.0s done
+#18 naming to docker.io/quorum/worker-gpu:latest done
+#18 unpacking to docker.io/quorum/worker-gpu:latest 0.0s done
+#18 DONE 0.1s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+ Image quorum/worker-gpu:latest Built 
+ Container quorum-worker-run-db28b71b28b4 Creating 
+ Container quorum-worker-run-db28b71b28b4 Created 
+2026-12-13 14:41:27,559 INFO experiments.student: Калибровка порогов учителей: 200 кадров из групп 20240319, размеченных человеком (кадров верно на калибровке: 0.9050).
+2026-12-13 14:41:27,559 INFO experiments.student: Пороги уверенности учителей: {'llmdet-large': 0.4, 'mm-grounding-dino-large': 0.35, 'owlv2-large': 0.5}; максимальная площадь рамки: без ограничения; веса: равные.
+2026-12-13 14:41:27,559 INFO experiments.student: Ученик: SSDlite-MobileNetV3 640×640, мелкие якоря (COCO), эпох 30, размер входа 640, каждый цикл с нуля на накопленных метках.
+2026-12-13 14:41:27,623 INFO experiments.student: Cycle 1, none: 416 frames (0 human, 0 dropped), from 
+2026-12-13 14:41:34,232 INFO experiments.tvdet: ssdlite640a epoch 1/30: loss 7.6070, val mAP50 0.0454, mAP50-95 0.0129
+2026-12-13 14:41:37,900 INFO experiments.tvdet: ssdlite640a epoch 2/30: loss 4.0542, val mAP50 0.4160, mAP50-95 0.1696
+2026-12-13 14:41:41,622 INFO experiments.tvdet: ssdlite640a epoch 3/30: loss 2.7741, val mAP50 0.6480, mAP50-95 0.3650
+2026-12-13 14:41:45,255 INFO experiments.tvdet: ssdlite640a epoch 4/30: loss 2.1854, val mAP50 0.7516, mAP50-95 0.4631
+2026-12-13 14:41:48,986 INFO experiments.tvdet: ssdlite640a epoch 5/30: loss 1.9527, val mAP50 0.7712, mAP50-95 0.4285
+2026-12-13 14:41:52,749 INFO experiments.tvdet: ssdlite640a epoch 6/30: loss 2.0468, val mAP50 0.8561, mAP50-95 0.5786
+2026-12-13 14:41:56,481 INFO experiments.tvdet: ssdlite640a epoch 7/30: loss 1.7388, val mAP50 0.8999, mAP50-95 0.6367
+2026-12-13 14:42:00,219 INFO experiments.tvdet: ssdlite640a epoch 8/30: loss 1.6457, val mAP50 0.9264, mAP50-95 0.6569
+2026-12-13 14:42:03,930 INFO experiments.tvdet: ssdlite640a epoch 9/30: loss 1.6026, val mAP50 0.9003, mAP50-95 0.6214
+2026-12-13 14:42:07,628 INFO experiments.tvdet: ssdlite640a epoch 10/30: loss 1.3231, val mAP50 0.9161, mAP50-95 0.6704
+2026-12-13 14:42:11,387 INFO experiments.tvdet: ssdlite640a epoch 11/30: loss 1.3195, val mAP50 0.9311, mAP50-95 0.7177
+2026-12-13 14:42:15,243 INFO experiments.tvdet: ssdlite640a epoch 12/30: loss 1.2334, val mAP50 0.9091, mAP50-95 0.7093
+2026-12-13 14:42:19,095 INFO experiments.tvdet: ssdlite640a epoch 13/30: loss 1.2659, val mAP50 0.9367, mAP50-95 0.7303
+2026-12-13 14:42:22,882 INFO experiments.tvdet: ssdlite640a epoch 14/30: loss 1.2599, val mAP50 0.9168, mAP50-95 0.6881
+2026-12-13 14:42:26,620 INFO experiments.tvdet: ssdlite640a epoch 15/30: loss 1.2665, val mAP50 0.9208, mAP50-95 0.7105
+2026-12-13 14:42:30,251 INFO experiments.tvdet: ssdlite640a epoch 16/30: loss 1.1714, val mAP50 0.9391, mAP50-95 0.7193
+2026-12-13 14:42:34,007 INFO experiments.tvdet: ssdlite640a epoch 17/30: loss 1.0987, val mAP50 0.9246, mAP50-95 0.7431
+2026-12-13 14:42:37,822 INFO experiments.tvdet: ssdlite640a epoch 18/30: loss 1.0626, val mAP50 0.9342, mAP50-95 0.7661
+2026-12-13 14:42:41,631 INFO experiments.tvdet: ssdlite640a epoch 19/30: loss 0.9523, val mAP50 0.9332, mAP50-95 0.7443
+2026-12-13 14:42:45,304 INFO experiments.tvdet: ssdlite640a epoch 20/30: loss 0.9878, val mAP50 0.9346, mAP50-95 0.7432
+2026-12-13 14:42:48,957 INFO experiments.tvdet: ssdlite640a epoch 21/30: loss 0.9236, val mAP50 0.9322, mAP50-95 0.7513
+2026-12-13 14:42:52,718 INFO experiments.tvdet: ssdlite640a epoch 22/30: loss 0.8149, val mAP50 0.9325, mAP50-95 0.7670
+2026-12-13 14:42:56,364 INFO experiments.tvdet: ssdlite640a epoch 23/30: loss 0.7827, val mAP50 0.9393, mAP50-95 0.7730
+2026-12-13 14:43:00,087 INFO experiments.tvdet: ssdlite640a epoch 24/30: loss 0.7899, val mAP50 0.9362, mAP50-95 0.7859
+2026-12-13 14:43:03,766 INFO experiments.tvdet: ssdlite640a epoch 25/30: loss 0.7637, val mAP50 0.9366, mAP50-95 0.7795
+2026-12-13 14:43:07,423 INFO experiments.tvdet: ssdlite640a epoch 26/30: loss 0.8243, val mAP50 0.9370, mAP50-95 0.7853
+2026-12-13 14:43:10,990 INFO experiments.tvdet: ssdlite640a epoch 27/30: loss 0.7392, val mAP50 0.9383, mAP50-95 0.7767
+2026-12-13 14:43:14,616 INFO experiments.tvdet: ssdlite640a epoch 28/30: loss 0.7704, val mAP50 0.9379, mAP50-95 0.7801
+2026-12-13 14:43:18,249 INFO experiments.tvdet: ssdlite640a epoch 29/30: loss 0.7240, val mAP50 0.9379, mAP50-95 0.7819
+2026-12-13 14:43:21,853 INFO experiments.tvdet: ssdlite640a epoch 30/30: loss 0.8161, val mAP50 0.9389, mAP50-95 0.7813
+2026-12-13 14:43:21,853 INFO experiments.tvdet: ssdlite640a: 30 эпох за 113 с, лучшая val fitness 0.8009
+2026-12-13 14:43:22,991 INFO experiments.student: Cycle 1, none: map50 0.9678
+2026-12-13 14:43:22,997 INFO experiments.student: Cycle 1, random@0.3: 416 frames (125 human, 0 dropped), from 
+2026-12-13 14:43:26,899 INFO experiments.tvdet: ssdlite640a epoch 1/30: loss 7.4056, val mAP50 0.0734, mAP50-95 0.0206
+2026-12-13 14:43:30,591 INFO experiments.tvdet: ssdlite640a epoch 2/30: loss 4.1172, val mAP50 0.3713, mAP50-95 0.1808
+2026-12-13 14:43:34,560 INFO experiments.tvdet: ssdlite640a epoch 3/30: loss 2.8371, val mAP50 0.8092, mAP50-95 0.3805
+2026-12-13 14:43:38,417 INFO experiments.tvdet: ssdlite640a epoch 4/30: loss 2.3570, val mAP50 0.8343, mAP50-95 0.5173
+2026-12-13 14:43:42,211 INFO experiments.tvdet: ssdlite640a epoch 5/30: loss 2.2290, val mAP50 0.8280, mAP50-95 0.4637
+2026-12-13 14:43:45,852 INFO experiments.tvdet: ssdlite640a epoch 6/30: loss 1.9421, val mAP50 0.8855, mAP50-95 0.5414
+2026-12-13 14:43:49,600 INFO experiments.tvdet: ssdlite640a epoch 7/30: loss 1.9653, val mAP50 0.9216, mAP50-95 0.5124
+2026-12-13 14:43:53,266 INFO experiments.tvdet: ssdlite640a epoch 8/30: loss 1.8727, val mAP50 0.8838, mAP50-95 0.5372
+2026-12-13 14:43:56,959 INFO experiments.tvdet: ssdlite640a epoch 9/30: loss 1.6993, val mAP50 0.9340, mAP50-95 0.5898
+2026-12-13 14:44:00,640 INFO experiments.tvdet: ssdlite640a epoch 10/30: loss 1.5353, val mAP50 0.9517, mAP50-95 0.5883
+2026-12-13 14:44:04,395 INFO experiments.tvdet: ssdlite640a epoch 11/30: loss 1.5576, val mAP50 0.9058, mAP50-95 0.5608
+2026-12-13 14:44:08,133 INFO experiments.tvdet: ssdlite640a epoch 12/30: loss 1.4767, val mAP50 0.9419, mAP50-95 0.6084
+2026-12-13 14:44:11,812 INFO experiments.tvdet: ssdlite640a epoch 13/30: loss 1.5631, val mAP50 0.9419, mAP50-95 0.5874
+2026-12-13 14:44:15,498 INFO experiments.tvdet: ssdlite640a epoch 14/30: loss 1.4081, val mAP50 0.9511, mAP50-95 0.6512
+2026-12-13 14:44:19,266 INFO experiments.tvdet: ssdlite640a epoch 15/30: loss 1.2593, val mAP50 0.9523, mAP50-95 0.6717
+2026-12-13 14:44:23,068 INFO experiments.tvdet: ssdlite640a epoch 16/30: loss 1.3297, val mAP50 0.9427, mAP50-95 0.6214
+2026-12-13 14:44:26,767 INFO experiments.tvdet: ssdlite640a epoch 17/30: loss 1.2696, val mAP50 0.9412, mAP50-95 0.6473
+2026-12-13 14:44:30,482 INFO experiments.tvdet: ssdlite640a epoch 18/30: loss 1.1150, val mAP50 0.9515, mAP50-95 0.6685
+2026-12-13 14:44:34,236 INFO experiments.tvdet: ssdlite640a epoch 19/30: loss 1.1167, val mAP50 0.9447, mAP50-95 0.6613
+2026-12-13 14:44:38,000 INFO experiments.tvdet: ssdlite640a epoch 20/30: loss 1.1051, val mAP50 0.9572, mAP50-95 0.6746
+2026-12-13 14:44:41,707 INFO experiments.tvdet: ssdlite640a epoch 21/30: loss 1.0598, val mAP50 0.9544, mAP50-95 0.6845
+2026-12-13 14:44:45,434 INFO experiments.tvdet: ssdlite640a epoch 22/30: loss 0.9385, val mAP50 0.9509, mAP50-95 0.6713
+2026-12-13 14:44:49,118 INFO experiments.tvdet: ssdlite640a epoch 23/30: loss 0.8672, val mAP50 0.9444, mAP50-95 0.6874
+2026-12-13 14:44:52,823 INFO experiments.tvdet: ssdlite640a epoch 24/30: loss 0.9378, val mAP50 0.9414, mAP50-95 0.6963
+2026-12-13 14:44:56,479 INFO experiments.tvdet: ssdlite640a epoch 25/30: loss 0.8937, val mAP50 0.9486, mAP50-95 0.6984
+2026-12-13 14:45:00,157 INFO experiments.tvdet: ssdlite640a epoch 26/30: loss 0.9013, val mAP50 0.9460, mAP50-95 0.6955
+2026-12-13 14:45:03,959 INFO experiments.tvdet: ssdlite640a epoch 27/30: loss 0.8238, val mAP50 0.9460, mAP50-95 0.6948
+2026-12-13 14:45:07,707 INFO experiments.tvdet: ssdlite640a epoch 28/30: loss 0.8812, val mAP50 0.9475, mAP50-95 0.6954
+2026-12-13 14:45:11,387 INFO experiments.tvdet: ssdlite640a epoch 29/30: loss 0.9408, val mAP50 0.9480, mAP50-95 0.6940
+2026-12-13 14:45:15,076 INFO experiments.tvdet: ssdlite640a epoch 30/30: loss 0.7824, val mAP50 0.9480, mAP50-95 0.6938
+2026-12-13 14:45:15,076 INFO experiments.tvdet: ssdlite640a: 30 эпох за 112 с, лучшая val fitness 0.7234
+2026-12-13 14:45:16,133 INFO experiments.student: Cycle 1, random@0.3: map50 0.9846
+2026-12-13 14:45:16,139 INFO experiments.student: Cycle 1, agree@0.3: 416 frames (125 human, 0 dropped), from 
+2026-12-13 14:45:20,103 INFO experiments.tvdet: ssdlite640a epoch 1/30: loss 7.3140, val mAP50 0.0531, mAP50-95 0.0148
+2026-12-13 14:45:23,809 INFO experiments.tvdet: ssdlite640a epoch 2/30: loss 4.0635, val mAP50 0.1301, mAP50-95 0.0902
+2026-12-13 14:45:27,570 INFO experiments.tvdet: ssdlite640a epoch 3/30: loss 2.8579, val mAP50 0.8797, mAP50-95 0.4031
+2026-12-13 14:45:31,301 INFO experiments.tvdet: ssdlite640a epoch 4/30: loss 2.4099, val mAP50 0.8424, mAP50-95 0.4957
+2026-12-13 14:45:35,024 INFO experiments.tvdet: ssdlite640a epoch 5/30: loss 2.1218, val mAP50 0.8859, mAP50-95 0.5141
+2026-12-13 14:45:38,727 INFO experiments.tvdet: ssdlite640a epoch 6/30: loss 1.9293, val mAP50 0.8802, mAP50-95 0.5575
+2026-12-13 14:45:42,428 INFO experiments.tvdet: ssdlite640a epoch 7/30: loss 1.8680, val mAP50 0.9335, mAP50-95 0.6066
+2026-12-13 14:45:46,171 INFO experiments.tvdet: ssdlite640a epoch 8/30: loss 1.7435, val mAP50 0.9349, mAP50-95 0.6259
+2026-12-13 14:45:49,931 INFO experiments.tvdet: ssdlite640a epoch 9/30: loss 1.5491, val mAP50 0.9355, mAP50-95 0.6540
+2026-12-13 14:45:53,616 INFO experiments.tvdet: ssdlite640a epoch 10/30: loss 1.4931, val mAP50 0.9305, mAP50-95 0.5838
+2026-12-13 14:45:57,370 INFO experiments.tvdet: ssdlite640a epoch 11/30: loss 1.6834, val mAP50 0.9520, mAP50-95 0.6446
+2026-12-13 14:46:01,030 INFO experiments.tvdet: ssdlite640a epoch 12/30: loss 1.4248, val mAP50 0.9610, mAP50-95 0.6480
+2026-12-13 14:46:04,802 INFO experiments.tvdet: ssdlite640a epoch 13/30: loss 1.4232, val mAP50 0.9675, mAP50-95 0.6742
+2026-12-13 14:46:08,481 INFO experiments.tvdet: ssdlite640a epoch 14/30: loss 1.2872, val mAP50 0.9690, mAP50-95 0.6611
+2026-12-13 14:46:12,179 INFO experiments.tvdet: ssdlite640a epoch 15/30: loss 1.2576, val mAP50 0.9683, mAP50-95 0.6694
+2026-12-13 14:46:15,821 INFO experiments.tvdet: ssdlite640a epoch 16/30: loss 1.2550, val mAP50 0.9614, mAP50-95 0.6716
+2026-12-13 14:46:19,500 INFO experiments.tvdet: ssdlite640a epoch 17/30: loss 1.1891, val mAP50 0.9625, mAP50-95 0.6973
+2026-12-13 14:46:23,201 INFO experiments.tvdet: ssdlite640a epoch 18/30: loss 1.0157, val mAP50 0.9786, mAP50-95 0.7103
+2026-12-13 14:46:26,960 INFO experiments.tvdet: ssdlite640a epoch 19/30: loss 1.0815, val mAP50 0.9754, mAP50-95 0.6941
+2026-12-13 14:46:30,606 INFO experiments.tvdet: ssdlite640a epoch 20/30: loss 1.0252, val mAP50 0.9736, mAP50-95 0.7201
+2026-12-13 14:46:34,345 INFO experiments.tvdet: ssdlite640a epoch 21/30: loss 0.9306, val mAP50 0.9837, mAP50-95 0.7245
+2026-12-13 14:46:38,020 INFO experiments.tvdet: ssdlite640a epoch 22/30: loss 0.8405, val mAP50 0.9822, mAP50-95 0.7080
+2026-12-13 14:46:41,684 INFO experiments.tvdet: ssdlite640a epoch 23/30: loss 0.9437, val mAP50 0.9770, mAP50-95 0.7067
+2026-12-13 14:46:45,452 INFO experiments.tvdet: ssdlite640a epoch 24/30: loss 0.8388, val mAP50 0.9678, mAP50-95 0.7232
+2026-12-13 14:46:49,162 INFO experiments.tvdet: ssdlite640a epoch 25/30: loss 0.9028, val mAP50 0.9769, mAP50-95 0.7229
+2026-12-13 14:46:52,854 INFO experiments.tvdet: ssdlite640a epoch 26/30: loss 0.8343, val mAP50 0.9754, mAP50-95 0.7417
+2026-12-13 14:46:56,615 INFO experiments.tvdet: ssdlite640a epoch 27/30: loss 0.8997, val mAP50 0.9758, mAP50-95 0.7388
+2026-12-13 14:47:00,251 INFO experiments.tvdet: ssdlite640a epoch 28/30: loss 0.7898, val mAP50 0.9758, mAP50-95 0.7274
+2026-12-13 14:47:03,957 INFO experiments.tvdet: ssdlite640a epoch 29/30: loss 0.8297, val mAP50 0.9743, mAP50-95 0.7273
+2026-12-13 14:47:07,598 INFO experiments.tvdet: ssdlite640a epoch 30/30: loss 0.8649, val mAP50 0.9743, mAP50-95 0.7277
+2026-12-13 14:47:07,599 INFO experiments.tvdet: ssdlite640a: 30 эпох за 111 с, лучшая val fitness 0.7651
+2026-12-13 14:47:08,657 INFO experiments.student: Cycle 1, agree@0.3: map50 0.9611
+2026-12-13 14:47:08,659 INFO experiments.student: Cycle 1, manual: 416 frames (416 human, 0 dropped), from 
+2026-12-13 14:47:12,557 INFO experiments.tvdet: ssdlite640a epoch 1/30: loss 7.2538, val mAP50 0.0190, mAP50-95 0.0062
+2026-12-13 14:47:16,230 INFO experiments.tvdet: ssdlite640a epoch 2/30: loss 3.9918, val mAP50 0.4001, mAP50-95 0.2173
+2026-12-13 14:47:19,963 INFO experiments.tvdet: ssdlite640a epoch 3/30: loss 2.7377, val mAP50 0.8540, mAP50-95 0.4899
+2026-12-13 14:47:23,678 INFO experiments.tvdet: ssdlite640a epoch 4/30: loss 2.3645, val mAP50 0.8482, mAP50-95 0.4160
+2026-12-13 14:47:27,497 INFO experiments.tvdet: ssdlite640a epoch 5/30: loss 2.2292, val mAP50 0.9365, mAP50-95 0.5545
+2026-12-13 14:47:31,156 INFO experiments.tvdet: ssdlite640a epoch 6/30: loss 2.0638, val mAP50 0.8636, mAP50-95 0.4717
+2026-12-13 14:47:34,868 INFO experiments.tvdet: ssdlite640a epoch 7/30: loss 1.8670, val mAP50 0.9181, mAP50-95 0.6247
+2026-12-13 14:47:38,766 INFO experiments.tvdet: ssdlite640a epoch 8/30: loss 1.7765, val mAP50 0.9387, mAP50-95 0.5654
+2026-12-13 14:47:42,405 INFO experiments.tvdet: ssdlite640a epoch 9/30: loss 1.6092, val mAP50 0.9712, mAP50-95 0.6029
+2026-12-13 14:47:46,079 INFO experiments.tvdet: ssdlite640a epoch 10/30: loss 1.5713, val mAP50 0.9264, mAP50-95 0.6048
+2026-12-13 14:47:49,701 INFO experiments.tvdet: ssdlite640a epoch 11/30: loss 1.5942, val mAP50 0.8896, mAP50-95 0.5662
+2026-12-13 14:47:53,372 INFO experiments.tvdet: ssdlite640a epoch 12/30: loss 1.4583, val mAP50 0.9349, mAP50-95 0.5870
+2026-12-13 14:47:57,092 INFO experiments.tvdet: ssdlite640a epoch 13/30: loss 1.4093, val mAP50 0.9416, mAP50-95 0.6237
+2026-12-13 14:48:00,887 INFO experiments.tvdet: ssdlite640a epoch 14/30: loss 1.3267, val mAP50 0.9464, mAP50-95 0.6395
+2026-12-13 14:48:04,804 INFO experiments.tvdet: ssdlite640a epoch 15/30: loss 1.1866, val mAP50 0.9676, mAP50-95 0.6468
+2026-12-13 14:48:08,512 INFO experiments.tvdet: ssdlite640a epoch 16/30: loss 1.1220, val mAP50 0.9679, mAP50-95 0.6487
+2026-12-13 14:48:12,149 INFO experiments.tvdet: ssdlite640a epoch 17/30: loss 1.1775, val mAP50 0.9542, mAP50-95 0.6490
+2026-12-13 14:48:15,875 INFO experiments.tvdet: ssdlite640a epoch 18/30: loss 1.0744, val mAP50 0.9475, mAP50-95 0.6709
+2026-12-13 14:48:19,552 INFO experiments.tvdet: ssdlite640a epoch 19/30: loss 1.1315, val mAP50 0.9647, mAP50-95 0.6817
+2026-12-13 14:48:23,359 INFO experiments.tvdet: ssdlite640a epoch 20/30: loss 1.1027, val mAP50 0.9703, mAP50-95 0.6575
+2026-12-13 14:48:27,078 INFO experiments.tvdet: ssdlite640a epoch 21/30: loss 0.9615, val mAP50 0.9650, mAP50-95 0.6808
+2026-12-13 14:48:30,763 INFO experiments.tvdet: ssdlite640a epoch 22/30: loss 0.9207, val mAP50 0.9776, mAP50-95 0.7010
+2026-12-13 14:48:34,558 INFO experiments.tvdet: ssdlite640a epoch 23/30: loss 0.7767, val mAP50 0.9780, mAP50-95 0.6893
+2026-12-13 14:48:38,248 INFO experiments.tvdet: ssdlite640a epoch 24/30: loss 0.8437, val mAP50 0.9804, mAP50-95 0.6868
+2026-12-13 14:48:41,952 INFO experiments.tvdet: ssdlite640a epoch 25/30: loss 0.8299, val mAP50 0.9804, mAP50-95 0.6858
+2026-12-13 14:48:45,727 INFO experiments.tvdet: ssdlite640a epoch 26/30: loss 0.7642, val mAP50 0.9746, mAP50-95 0.6885
+2026-12-13 14:48:49,354 INFO experiments.tvdet: ssdlite640a epoch 27/30: loss 0.8028, val mAP50 0.9727, mAP50-95 0.6857
+2026-12-13 14:48:53,024 INFO experiments.tvdet: ssdlite640a epoch 28/30: loss 0.8138, val mAP50 0.9733, mAP50-95 0.6877
+2026-12-13 14:48:56,659 INFO experiments.tvdet: ssdlite640a epoch 29/30: loss 0.7779, val mAP50 0.9746, mAP50-95 0.6887
+2026-12-13 14:49:00,297 INFO experiments.tvdet: ssdlite640a epoch 30/30: loss 0.8079, val mAP50 0.9727, mAP50-95 0.6899
+2026-12-13 14:49:00,297 INFO experiments.tvdet: ssdlite640a: 30 эпох за 112 с, лучшая val fitness 0.7287
+2026-12-13 14:49:01,408 INFO experiments.student: Cycle 1, manual: map50 0.9948
+2026-12-13 14:49:01,516 INFO matplotlib.font_manager: generated new fontManager
+# Ученик на метках ансамбля
+
+Калибровка порогов учителей: 200 кадров из групп 20240319, размеченных человеком (кадров верно на калибровке: 0.9050).
+Пороги уверенности учителей: {'llmdet-large': 0.4, 'mm-grounding-dino-large': 0.35, 'owlv2-large': 0.5}; максимальная площадь рамки: без ограничения; веса: равные.
+Ученик: SSDlite-MobileNetV3 640×640, мелкие якоря (COCO), эпох 30, размер входа 640, каждый цикл с нуля на накопленных метках.
+Бюджетные стратегии: доля кадров человеку задана, проверенные кадры прошлых циклов остаются проверенными.
+
+## mAP50 ученика на проверочных группах
+
+| стратегия | цикл 1 | среднее |
+|---|---|---|
+| none | 0.968 | 0.968 |
+| random@0.3 | 0.985 | 0.985 |
+| agree@0.3 | 0.961 | 0.961 |
+| manual | 0.995 | 0.995 |
+
+## Ручной труд и чистота меток (нарастающим итогом по обучающим группам цикла)
+
+| цикл | стратегия | кадров в обучении | человеку | доля человеку | отброшено | меток верно | mAP50 | mAP50-95 | P | R |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | none | 416 | 0 | 0.0% | 0 | 87.5% | 0.968 | 0.587 | 0.952 | 0.962 |
+| 1 | random@0.3 | 416 | 125 | 30.0% | 0 | 91.8% | 0.985 | 0.615 | 0.963 | 0.978 |
+| 1 | agree@0.3 | 416 | 125 | 30.0% | 0 | 96.6% | 0.961 | 0.577 | 0.938 | 0.984 |
+| 1 | manual | 416 | 416 | 100.0% | 0 | 100.0% | 0.995 | 0.699 | 0.984 | 0.984 |
+
+Циклы:
+
+- цикл 1: обучение на 20240319, проверка на 20240320 (184 кадров)
+

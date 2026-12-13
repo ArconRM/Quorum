@@ -5,7 +5,7 @@
     "1,2>3",
     "1,2,3>4,5"
   ],
-  "strategies": "random@0.3,agree@0.3,split@0.3:0.5,none,manual",
+  "strategies": "uncert@0.3",
   "group_regex": "-(\\d)/images",
   "random_groups": 0,
   "teachers": "",
