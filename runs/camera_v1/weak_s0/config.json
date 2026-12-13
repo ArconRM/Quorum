@@ -1,0 +1,36 @@
+{
+  "out": "/app/runs/camera_v1",
+  "cycle": [
+    "2025-11-09,2025-11-15>2025-11-16",
+    "2025-11-09,2025-11-15,2025-11-16>2025-11-29,2025-11-30",
+    "2025-11-09,2025-11-15,2025-11-16,2025-11-29,2025-11-30>2025-12-06",
+    "2025-11-09,2025-11-15,2025-11-16,2025-11-29,2025-11-30,2025-12-06>2025-12-07",
+    "2025-11-09,2025-11-15,2025-11-16,2025-11-29,2025-11-30,2025-12-06,2025-12-07>2025-12-13"
+  ],
+  "strategies": "none,random@0.28,agree@0.28,hybrid@0.85",
+  "group_regex": "",
+  "random_groups": 0,
+  "teachers": "owlv2,grounding-dino,omdet-turbo",
+  "weights": "",
+  "min_score": "",
+  "max_area": "owlv2=0.03,grounding-dino=0.03,omdet-turbo=0.03",
+  "tune_frames": 200,
+  "epochs": null,
+  "imgsz": 640,
+  "student": "yolo",
+  "base": null,
+  "init": "fresh",
+  "seed": 0,
+  "fraction": 1.0,
+  "conf_teacher": "",
+  "report": "weak_s0",
+  "groups": false,
+  "min_score_used": {
+    "grounding-dino": 0.1,
+    "omdet-turbo": 0.35,
+    "owlv2": 0.1
+  },
+  "task": "detection",
+  "epochs_used": 30,
+  "base_used": "yolov8n.pt"
+}
